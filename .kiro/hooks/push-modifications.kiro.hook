@@ -1,0 +1,13 @@
+{
+  "name": "Push e Abrir Pull Request",
+  "description": "Verifica se há alterações pendentes e exibe mensagem de proibição se houver. Realiza o push da branch atual e abre um Pull Request vinculado à issue no GitHub.",
+  "version": "1.0.0",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Execute o fluxo de push e abertura de Pull Request:\n\n1. Verifique se há alterações não commitadas com `git status`. Se houver, informe o usuário e interrompa o fluxo.\n\n2. Identifique a branch atual com `git branch --show-current`.\n\n3. Nunca fazer push diretamente na branch `main`.\n\n4. Execute o push: `git push -u origin <branch-atual>`\n\n5. Após o push, abra um Pull Request para a branch `main` usando:\n```\ngh pr create \\\n  --repo IA-para-DEVs-SCTEC-T2/projeto-avaliativo-m12-ai-CineRankAI \\\n  --base main \\\n  --head <branch-atual> \\\n  --title \"<tipo>: <descrição curta em português>\" \\\n  --body \"Closes #<número-da-issue>\"\n```\n\n6. Após criar o PR, adicione-o ao projeto Kanban:\n```\ngh project item-add 19 --owner IA-para-DEVs-SCTEC-T2 --url <URL_DO_PR>\n```\n\nRegras:\n- Nunca fazer push direto na `main`\n- O título do PR deve seguir Conventional Commits em português\n- Sempre vincular o PR à issue correspondente com `Closes #N`"
+  },
+  "enabled": true
+}
