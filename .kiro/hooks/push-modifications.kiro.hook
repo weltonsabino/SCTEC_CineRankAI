@@ -8,6 +8,6 @@
   },
   "then": {
     "type": "runCommand",
-    "command": "if ($IsWindows -or $env:OS -eq 'Windows_NT') { powershell -ExecutionPolicy Bypass -File docs/scripts/open_pr.ps1 } else { bash docs/scripts/open_pr.sh }"
+    "command": "powershell -ExecutionPolicy Bypass -File docs/scripts/open_pr.ps1"
   }
 }
