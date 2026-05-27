@@ -56,13 +56,48 @@ $commitType = switch -Wildcard ($branch) {
     default    { "feat" }
 }
 
-# -- 7. Montar body do PR em arquivo temporario -------------------------------
+# -- 7. Coletar commits da branch em relacao a develop ------------------------
+$commitLog = git log origin/develop..HEAD --pretty=format:"%s" 2>$null
+if (-not $commitLog) {
+    # fallback: commits locais ainda nao pushados
+    $commitLog = git log develop..HEAD --pretty=format:"%s" 2>$null
+}
+$commitLines = $commitLog -split "`n" | Where-Object { $_.Trim() -ne "" }
+$commitCount = $commitLines.Count
+
+# -- 8. Montar secao de resumo dos commits ------------------------------------
+function Build-CommitSummary {
+    param([string[]]$commits)
+
+    if ($commits.Count -eq 0) {
+        return "Implementacao relacionada a Issue #$issueId."
+    }
+
+    if ($commits.Count -eq 1) {
+        return $commits[0]
+    }
+
+    # Mais de 1 commit: listar todos como bullets
+    $lines = $commits | ForEach-Object { "- $_" }
+    return ($lines -join "`n")
+}
+
+$commitSummary = Build-CommitSummary -commits $commitLines
+
+# Secao "O que foi feito" varia conforme quantidade de commits
+if ($commitCount -le 1) {
+    $oQuefoiFeito = $commitSummary
+} else {
+    $oQuefoiFeito = "Resumo dos $commitCount commits implementados neste PR:`n`n$commitSummary"
+}
+
+# -- 9. Montar body do PR em arquivo temporario -------------------------------
 $bodyFile = [System.IO.Path]::GetTempFileName() + ".md"
 
 @"
 ## O que foi feito
 
-Implementacao relacionada a Issue #$issueId.
+$oQuefoiFeito
 
 ## Issue relacionada
 
@@ -81,29 +116,41 @@ Closes #$issueId
 - [ ] A documentacao foi atualizada, quando necessario
 "@ | Set-Content -Path $bodyFile -Encoding UTF8
 
-# -- 8. Push da branch --------------------------------------------------------
+# -- 10. Push da branch -------------------------------------------------------
 Write-Host "Executando push da branch '$branch'..."
 git push -u origin $branch
 
-# -- 9. Criar Pull Request ----------------------------------------------------
-Write-Host "Abrindo Pull Request para develop..."
-$prUrl = gh pr create `
-    --repo $REPO `
-    --base develop `
-    --head $branch `
-    --title "${commitType}: $prTitle" `
-    --body-file $bodyFile
+# -- 11. Criar ou atualizar Pull Request --------------------------------------
+Write-Host "Verificando se ja existe PR para esta branch..."
+$existingPr = gh pr view $branch --repo $REPO --json number,url --jq '.url' 2>$null
 
-Remove-Item -Path $bodyFile -Force
+if ($existingPr) {
+    Write-Host "PR ja existe: $existingPr"
+    Write-Host "Atualizando body do PR com resumo dos commits..."
+    gh pr edit $existingPr --repo $REPO --body-file $bodyFile
+    $prUrl = $existingPr
+    Write-Host "Body do PR atualizado: $prUrl"
+} else {
+    Write-Host "Abrindo Pull Request para develop..."
+    $prUrl = gh pr create `
+        --repo $REPO `
+        --base develop `
+        --head $branch `
+        --title "${commitType}: $prTitle" `
+        --body-file $bodyFile
 
-if (-not $prUrl) {
-    Write-Host "O PR pode ja existir para esta branch. Verifique em: https://github.com/$REPO/pulls"
-    exit 0
+    if (-not $prUrl) {
+        Write-Host "Erro ao criar PR. Verifique em: https://github.com/$REPO/pulls"
+        Remove-Item -Path $bodyFile -Force
+        exit 1
+    }
+
+    Write-Host "Pull Request criado: $prUrl"
+
+    # -- 12. Adicionar PR ao projeto Kanban -----------------------------------
+    Write-Host "Adicionando PR ao projeto Kanban..."
+    gh project item-add 19 --owner IA-para-DEVs-SCTEC-T2 --url $prUrl
+    Write-Host "PR adicionado ao Kanban com sucesso."
 }
 
-Write-Host "Pull Request criado: $prUrl"
-
-# -- 10. Adicionar PR ao projeto Kanban ---------------------------------------
-Write-Host "Adicionando PR ao projeto Kanban..."
-gh project item-add 19 --owner IA-para-DEVs-SCTEC-T2 --url $prUrl
-Write-Host "PR adicionado ao Kanban com sucesso."
+Remove-Item -Path $bodyFile -Force

@@ -61,9 +61,6 @@ O principal objetivo do projeto é demonstrar o uso estruturado de Inteligência
 - Mockito
 - MockMvc
 
-### Qualidade de Código
-- Checkstyle ou Spotless
-
 ### DevOps
 - Maven
 - GitHub Actions
