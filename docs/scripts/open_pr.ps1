@@ -3,8 +3,7 @@ $ErrorActionPreference = "Stop"
 
 $REPO = "IA-para-DEVs-SCTEC-T2/projeto-avaliativo-m12-ai-CineRankAI"
 
-# ── 1. Validação: alterações não commitadas ──────────────────────────────────
-# Usar --exit-code em vez de --quiet para evitar exceção com ErrorActionPreference=Stop
+# ── 1. Validacao: alteracoes nao commitadas ──────────────────────────────────
 $null = git diff --exit-code 2>&1
 $hasDiff = $LASTEXITCODE -ne 0
 $null = git diff --cached --exit-code 2>&1
@@ -18,13 +17,13 @@ if ($hasDiff -or $hasCached) {
 # ── 2. Identificar branch atual ──────────────────────────────────────────────
 $branch = git branch --show-current
 
-# ── 3. Validação: branch protegida ───────────────────────────────────────────
+# ── 3. Validacao: branch protegida ───────────────────────────────────────────
 if ($branch -eq "main" -or $branch -eq "develop") {
     Write-Host "OPERACAO BLOQUEADA: Push direto na branch '$branch' e proibido. Use uma branch de feature, bugfix ou docs."
     exit 1
 }
 
-# ── 4. Extração do ISSUE_ID ──────────────────────────────────────────────────
+# ── 4. Extracao do ISSUE_ID ──────────────────────────────────────────────────
 if ($branch -match '_task(\d+)$') {
     $issueId = $Matches[1]
 } elseif ($branch -match '^[a-zA-Z]+/task(\d+)') {
@@ -35,7 +34,7 @@ if ($branch -match '_task(\d+)$') {
     exit 1
 }
 
-# ── 5. Buscar título da issue no GitHub ──────────────────────────────────────
+# ── 5. Buscar titulo da issue no GitHub ──────────────────────────────────────
 $issueTitle = gh issue view $issueId --repo $REPO --json title --jq '.title'
 if (-not $issueTitle) {
     Write-Host "Erro: nao foi possivel obter o titulo da Issue #$issueId no repositorio $REPO."
@@ -51,7 +50,7 @@ $commitType = switch -Wildcard ($branch) {
     default    { "feat" }
 }
 
-# ── 7. Coletar commits da branch em relação a develop ────────────────────────
+# ── 7. Coletar commits da branch em relacao a develop ────────────────────────
 $commitLog = $null
 try { $commitLog = git log origin/develop..HEAD --pretty=format:"%s" 2>$null } catch { $commitLog = $null }
 if (-not $commitLog) {
@@ -60,7 +59,7 @@ if (-not $commitLog) {
 $commitLines = if ($commitLog) { $commitLog -split "`n" | Where-Object { $_.Trim() -ne "" } } else { @() }
 $commitCount = $commitLines.Count
 
-# ── 8. Coletar arquivos alterados em relação a develop ───────────────────────
+# ── 8. Coletar arquivos alterados em relacao a develop ───────────────────────
 $changedFiles = $null
 try { $changedFiles = git diff origin/develop..HEAD --name-only 2>$null } catch { $changedFiles = $null }
 if (-not $changedFiles) {
@@ -73,38 +72,38 @@ function Get-FilesByLayer {
     param([string[]]$files)
 
     $layers = @{
-        Controllers  = @()
-        UseCases     = @()
-        Services     = @()
-        Domain       = @()
-        DTOs         = @()
-        Mappers      = @()
-        Exceptions   = @()
-        Persistence  = @()
-        Config       = @()
-        Tests        = @()
-        Frontend     = @()
-        CiCd         = @()
-        Docs         = @()
-        Other        = @()
+        Controllers = @()
+        UseCases    = @()
+        Services    = @()
+        Domain      = @()
+        DTOs        = @()
+        Mappers     = @()
+        Exceptions  = @()
+        Persistence = @()
+        Config      = @()
+        Tests       = @()
+        Frontend    = @()
+        CiCd        = @()
+        Docs        = @()
+        Other       = @()
     }
 
     foreach ($f in $files) {
         $fn = $f.ToLower()
-        if ($fn -match 'controller') { $layers.Controllers += $f }
-        elseif ($fn -match 'usecase|use.case') { $layers.UseCases += $f }
-        elseif ($fn -match 'service') { $layers.Services += $f }
-        elseif ($fn -match 'domain/model|domain\\model') { $layers.Domain += $f }
-        elseif ($fn -match 'dto|request|response') { $layers.DTOs += $f }
-        elseif ($fn -match 'mapper') { $layers.Mappers += $f }
-        elseif ($fn -match 'exception|handler') { $layers.Exceptions += $f }
+        if     ($fn -match 'controller')                  { $layers.Controllers += $f }
+        elseif ($fn -match 'usecase|use.case')            { $layers.UseCases    += $f }
+        elseif ($fn -match 'service')                     { $layers.Services    += $f }
+        elseif ($fn -match 'domain/model|domain\\model')  { $layers.Domain      += $f }
+        elseif ($fn -match 'dto|request|response')        { $layers.DTOs        += $f }
+        elseif ($fn -match 'mapper')                      { $layers.Mappers     += $f }
+        elseif ($fn -match 'exception|handler')           { $layers.Exceptions  += $f }
         elseif ($fn -match 'persistence|repository|entity') { $layers.Persistence += $f }
-        elseif ($fn -match 'config|configuration') { $layers.Config += $f }
-        elseif ($fn -match 'src/test|src\\test') { $layers.Tests += $f }
-        elseif ($fn -match '^frontend/') { $layers.Frontend += $f }
-        elseif ($fn -match '\.github|\.yml|\.yaml') { $layers.CiCd += $f }
-        elseif ($fn -match '^docs/') { $layers.Docs += $f }
-        else { $layers.Other += $f }
+        elseif ($fn -match 'config|configuration')        { $layers.Config      += $f }
+        elseif ($fn -match 'src/test|src\\test')          { $layers.Tests       += $f }
+        elseif ($fn -match '^frontend/')                  { $layers.Frontend    += $f }
+        elseif ($fn -match '\.github|\.yml|\.yaml')       { $layers.CiCd        += $f }
+        elseif ($fn -match '^docs/')                      { $layers.Docs        += $f }
+        else                                              { $layers.Other       += $f }
     }
 
     return $layers
@@ -158,8 +157,8 @@ function Get-TestSummary {
         $content = $null
         try { $content = git show "HEAD:$f" 2>$null } catch { $content = $null }
         if (-not $content) { continue }
-        $matches = [regex]::Matches($content, '@Test[\s\S]*?void\s+(\w+)\s*\(')
-        foreach ($m in $matches) {
+        $found = [regex]::Matches($content, '@Test[\s\S]*?void\s+(\w+)\s*\(')
+        foreach ($m in $found) {
             $testMethods += $m.Groups[1].Value
         }
     }
@@ -168,7 +167,7 @@ function Get-TestSummary {
 
 $testMethods = Get-TestSummary -testFiles ([string[]]$layers.Tests)
 
-# ── 12. Construir seções do body ─────────────────────────────────────────────
+# ── 12. Construir secoes do body ─────────────────────────────────────────────
 
 # Objetivo
 $objetivo = "Implementacao referente a Issue #${issueId}: **$prTitle**."
@@ -176,79 +175,35 @@ if ($commitCount -eq 1) {
     $objetivo = "$($commitLines[0]) - Issue #${issueId}."
 }
 
-# Principais Alterações
+# Principais Alteracoes — resumo por camada (sem listar arquivos individuais)
 function Build-AlteracoesSection {
     param($layers)
 
     $lines = @()
 
-    if ($layers.Controllers.Count -gt 0) {
-        $lines += '**Backend - Controllers:**'
-        $layers.Controllers | ForEach-Object { $lines += "  - ``$_``" }
-    }
-    if ($layers.UseCases.Count -gt 0) {
-        $lines += '**Backend - Use Cases:**'
-        $layers.UseCases | ForEach-Object { $lines += "  - ``$_``" }
-    }
-    if ($layers.Services.Count -gt 0) {
-        $lines += '**Backend - Services:**'
-        $layers.Services | ForEach-Object { $lines += "  - ``$_``" }
-    }
-    if ($layers.Domain.Count -gt 0) {
-        $lines += "**Domínio:**"
-        $layers.Domain | ForEach-Object { $lines += "  - ``$_``" }
-    }
-    if ($layers.DTOs.Count -gt 0) {
-        $lines += "**DTOs (Request / Response):**"
-        $layers.DTOs | ForEach-Object { $lines += "  - ``$_``" }
-    }
-    if ($layers.Mappers.Count -gt 0) {
-        $lines += "**Mappers:**"
-        $layers.Mappers | ForEach-Object { $lines += "  - ``$_``" }
-    }
-    if ($layers.Exceptions.Count -gt 0) {
-        $lines += "**Exceptions / Error Handling:**"
-        $layers.Exceptions | ForEach-Object { $lines += "  - ``$_``" }
-    }
-    if ($layers.Persistence.Count -gt 0) {
-        $lines += "**Persistência (JPA / Repository):**"
-        $layers.Persistence | ForEach-Object { $lines += "  - ``$_``" }
-    }
-    if ($layers.Config.Count -gt 0) {
-        $lines += "**Configuração:**"
-        $layers.Config | ForEach-Object { $lines += "  - ``$_``" }
-    }
-    if ($layers.Tests.Count -gt 0) {
-        $lines += "**Testes:**"
-        $layers.Tests | ForEach-Object { $lines += "  - ``$_``" }
-    }
-    if ($layers.Frontend.Count -gt 0) {
-        $lines += "**Frontend:**"
-        $layers.Frontend | ForEach-Object { $lines += "  - ``$_``" }
-    }
-    if ($layers.CiCd.Count -gt 0) {
-        $lines += "**CI/CD:**"
-        $layers.CiCd | ForEach-Object { $lines += "  - ``$_``" }
-    }
-    if ($layers.Docs.Count -gt 0) {
-        $lines += "**Documentação:**"
-        $layers.Docs | ForEach-Object { $lines += "  - ``$_``" }
-    }
-    if ($layers.Other.Count -gt 0) {
-        $lines += "**Outros:**"
-        $layers.Other | ForEach-Object { $lines += "  - ``$_``" }
-    }
+    if ($layers.Controllers.Count -gt 0) { $lines += "- **Backend - Controllers:** $($layers.Controllers.Count) arquivo(s)" }
+    if ($layers.UseCases.Count    -gt 0) { $lines += "- **Backend - Use Cases:** $($layers.UseCases.Count) arquivo(s)" }
+    if ($layers.Services.Count    -gt 0) { $lines += "- **Backend - Services:** $($layers.Services.Count) arquivo(s)" }
+    if ($layers.Domain.Count      -gt 0) { $lines += "- **Dominio:** $($layers.Domain.Count) arquivo(s)" }
+    if ($layers.DTOs.Count        -gt 0) { $lines += "- **DTOs (Request / Response):** $($layers.DTOs.Count) arquivo(s)" }
+    if ($layers.Mappers.Count     -gt 0) { $lines += "- **Mappers:** $($layers.Mappers.Count) arquivo(s)" }
+    if ($layers.Exceptions.Count  -gt 0) { $lines += "- **Exceptions / Error Handling:** $($layers.Exceptions.Count) arquivo(s)" }
+    if ($layers.Persistence.Count -gt 0) { $lines += "- **Persistencia (JPA / Repository):** $($layers.Persistence.Count) arquivo(s)" }
+    if ($layers.Config.Count      -gt 0) { $lines += "- **Configuracao:** $($layers.Config.Count) arquivo(s)" }
+    if ($layers.Tests.Count       -gt 0) { $lines += "- **Testes:** $($layers.Tests.Count) arquivo(s)" }
+    if ($layers.Frontend.Count    -gt 0) { $lines += "- **Frontend:** $($layers.Frontend.Count) arquivo(s)" }
+    if ($layers.CiCd.Count        -gt 0) { $lines += "- **CI/CD:** $($layers.CiCd.Count) arquivo(s)" }
+    if ($layers.Docs.Count        -gt 0) { $lines += "- **Documentacao:** $($layers.Docs.Count) arquivo(s)" }
+    if ($layers.Other.Count       -gt 0) { $lines += "- **Outros:** $($layers.Other.Count) arquivo(s)" }
 
-    if ($lines.Count -eq 0) {
-        return "_Nenhum arquivo identificado nas camadas conhecidas._"
-    }
+    if ($lines.Count -eq 0) { return "_Nenhum arquivo identificado nas camadas conhecidas._" }
 
     return ($lines -join "`n")
 }
 
 $alteracoesSection = Build-AlteracoesSection -layers $layers
 
-# Impacto Técnico
+# Impacto Tecnico
 function Build-ImpactoSection {
     param($layers, [int]$totalFiles)
 
@@ -259,27 +214,13 @@ function Build-ImpactoSection {
     $testCount    = $layers.Tests.Count
     $frontCount   = $layers.Frontend.Count
 
-    if ($backendCount -gt 0) {
-        $impactos += "- **Backend:** $backendCount arquivo(s) alterado(s) nas camadas de API, aplicação e domínio."
-    }
-    if ($infraCount -gt 0) {
-        $impactos += "- **Infraestrutura:** $infraCount arquivo(s) alterado(s) em persistência e configuração."
-    }
-    if ($layers.Exceptions.Count -gt 0) {
-        $impactos += "- **Tratamento de erros:** handler(s) de exceção adicionado(s) ou modificado(s)."
-    }
-    if ($layers.Mappers.Count -gt 0) {
-        $impactos += "- **Mapeamento:** conversao entre camadas (DTO <-> Dominio <-> Entidade JPA) atualizada."
-    }
-    if ($testCount -gt 0) {
-        $impactos += "- **Testes:** $testCount arquivo(s) de teste adicionado(s) ou modificado(s)."
-    }
-    if ($frontCount -gt 0) {
-        $impactos += "- **Frontend:** $frontCount arquivo(s) React/TypeScript alterado(s)."
-    }
-    if ($layers.CiCd.Count -gt 0) {
-        $impactos += "- **CI/CD:** pipeline ou workflow GitHub Actions modificado."
-    }
+    if ($backendCount -gt 0) { $impactos += "- **Backend:** $backendCount arquivo(s) alterado(s) nas camadas de API, aplicacao e dominio." }
+    if ($infraCount   -gt 0) { $impactos += "- **Infraestrutura:** $infraCount arquivo(s) alterado(s) em persistencia e configuracao." }
+    if ($layers.Exceptions.Count -gt 0) { $impactos += "- **Tratamento de erros:** handler(s) de excecao adicionado(s) ou modificado(s)." }
+    if ($layers.Mappers.Count    -gt 0) { $impactos += "- **Mapeamento:** conversao entre camadas (DTO <-> Dominio <-> Entidade JPA) atualizada." }
+    if ($testCount  -gt 0) { $impactos += "- **Testes:** $testCount arquivo(s) de teste adicionado(s) ou modificado(s)." }
+    if ($frontCount -gt 0) { $impactos += "- **Frontend:** $frontCount arquivo(s) React/TypeScript alterado(s)." }
+    if ($layers.CiCd.Count -gt 0) { $impactos += "- **CI/CD:** pipeline ou workflow GitHub Actions modificado." }
 
     $impactos += "- **Total de arquivos alterados:** $totalFiles"
 
@@ -292,12 +233,10 @@ $impactoSection = Build-ImpactoSection -layers $layers -totalFiles $fileList.Cou
 function Build-EndpointsSection {
     param($endpoints, [string[]]$controllerFiles)
 
-    if ($controllerFiles.Count -eq 0) {
-        return $null
-    }
+    if ($controllerFiles.Count -eq 0) { return $null }
 
     if ($endpoints.Count -gt 0) {
-        $table  = "| Método | Endpoint | Descrição |`n"
+        $table  = "| Metodo | Endpoint | Descricao |`n"
         $table += '|--------|----------|-----------|' + "`n"
         foreach ($ep in $endpoints) {
             $parts = $ep.Method -split ' ', 2
@@ -308,9 +247,8 @@ function Build-EndpointsSection {
         return $table
     }
 
-    # Fallback: listar controllers sem detalhar endpoints
     $lines = $controllerFiles | ForEach-Object { "- ``$_``" }
-    return ("Controllers modificados (endpoints não detectados automaticamente):`n" + ($lines -join "`n"))
+    return ("Controllers modificados (endpoints nao detectados automaticamente):`n" + ($lines -join "`n"))
 }
 
 $endpointsSection = Build-EndpointsSection -endpoints $detectedEndpoints -controllerFiles ([string[]]$layers.Controllers)
@@ -319,9 +257,7 @@ $endpointsSection = Build-EndpointsSection -endpoints $detectedEndpoints -contro
 function Build-TestesSection {
     param([string[]]$testFiles, [string[]]$methods)
 
-    if ($testFiles.Count -eq 0) {
-        return "_Nenhum arquivo de teste identificado neste PR._"
-    }
+    if ($testFiles.Count -eq 0) { return "_Nenhum arquivo de teste identificado neste PR._" }
 
     $lines = @()
     $lines += "**Arquivos de teste:**"
@@ -329,10 +265,10 @@ function Build-TestesSection {
 
     if ($methods -and $methods.Count -gt 0) {
         $lines += ""
-        $lines += "**Cenários validados:**"
+        $lines += "**Cenarios validados:**"
         $methods | Select-Object -First 10 | ForEach-Object { $lines += "- ``$_``" }
         if ($methods.Count -gt 10) {
-            $lines += "- _... e mais $($methods.Count - 10) cenário(s)_"
+            $lines += "- _... e mais $($methods.Count - 10) cenario(s)_"
         }
     }
 
@@ -345,61 +281,39 @@ $testesSection = Build-TestesSection -testFiles ([string[]]$layers.Tests) -metho
 $commitBullets = if ($commitLines.Count -gt 0) {
     ($commitLines | ForEach-Object { "- $_" }) -join "`n"
 } else {
-    "- _Nenhum commit identificado além do base._"
+    "- _Nenhum commit identificado alem do base._"
 }
 
 # ── 13. Montar body do PR ────────────────────────────────────────────────────
 $bodyFile = [System.IO.Path]::GetTempFileName() + ".md"
 
 $endpointsBlock = if ($endpointsSection) {
-    @"
-
-## Endpoints Alterados
-
-$endpointsSection
-"@
+    "## Endpoints Alterados`n`n$endpointsSection"
 } else { "" }
 
-@"
-## Objetivo
+$bodyContent = "## Objetivo`n`n$objetivo`n`n"
+$bodyContent += "## Principais Alteracoes`n`n$alteracoesSection`n`n"
+$bodyContent += "## Impacto Tecnico`n`n$impactoSection`n`n"
+if ($endpointsBlock) { $bodyContent += "$endpointsBlock`n`n" }
+$bodyContent += "## Testes`n`n$testesSection`n`n"
+$bodyContent += "## Evidencias`n`n"
+$bodyContent += "- Issue relacionada: Closes #$issueId`n"
+$bodyContent += "- Implementacao guiada por IA (Kiro) - prompts registrados em ``docs/prompts/```n"
+$bodyContent += "- Projeto avaliativo: demonstracao de Clean Architecture + Hexagonal + SOLID com suporte de IA generativa`n`n"
+$bodyContent += "## Checklist`n`n"
+$bodyContent += "- [ ] Codigo revisado e limpo`n"
+$bodyContent += "- [ ] Testes executados com sucesso`n"
+$bodyContent += "- [ ] Documentacao atualizada`n"
+$bodyContent += "- [ ] Swagger atualizado (quando aplicavel)`n"
+$bodyContent += "- [ ] Sem erros de lint ou compilacao`n"
+$bodyContent += "- [ ] Build funcionando no CI`n`n"
+$bodyContent += "## Commits neste PR`n`n$commitBullets`n`n"
+$bodyContent += "## Observacoes`n`n"
+$bodyContent += "> _Preencher manualmente se houver riscos, limitacoes tecnicas ou proximos passos relevantes._`n"
 
-$objetivo
-
-## Principais Alterações
-
-$alteracoesSection
-
-## Impacto Técnico
-
-$impactoSection
-$endpointsBlock
-## Testes
-
-$testesSection
-
-## Evidências
-
-- Issue relacionada: Closes #$issueId
-- Implementação guiada por IA (Kiro) — prompts registrados em ``docs/prompts/``
-- Projeto avaliativo: demonstração de Clean Architecture + Hexagonal + SOLID com suporte de IA generativa
-
-## Checklist
-
-- [ ] Código revisado e limpo
-- [ ] Testes executados com sucesso
-- [ ] Documentação atualizada
-- [ ] Swagger atualizado (quando aplicável)
-- [ ] Sem erros de lint ou compilação
-- [ ] Build funcionando no CI
-
-## Commits neste PR
-
-$commitBullets
-
-## Observações
-
-> _Preencher manualmente se houver riscos, limitações técnicas ou próximos passos relevantes._
-"@ | Set-Content -Path $bodyFile -Encoding UTF8
+# Gravar como UTF-8 sem BOM para evitar corrupcao de caracteres no GitHub
+$utf8NoBom = New-Object System.Text.UTF8Encoding $false
+[System.IO.File]::WriteAllText($bodyFile, $bodyContent, $utf8NoBom)
 
 # ── 14. Push da branch ───────────────────────────────────────────────────────
 Write-Host "Executando push da branch '$branch'..."
