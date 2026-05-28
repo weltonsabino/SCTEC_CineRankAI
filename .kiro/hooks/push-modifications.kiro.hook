@@ -1,7 +1,7 @@
 {
   "name": "Push e Abrir Pull Request",
-  "description": "Executa push da branch atual e abre Pull Request para develop, vinculado à issue correspondente. Detecta o sistema operacional e executa o script adequado (open_pr.ps1 no Windows, open_pr.sh no Linux/macOS). Bloqueia push direto em main ou develop.",
-  "version": "2.0.0",
+  "description": "Executa push da branch atual e abre Pull Request para develop, vinculado a issue correspondente. Executa open_pr.ps1 no Windows. Bloqueia push direto em main ou develop.",
+  "version": "2.1.0",
   "enabled": true,
   "when": {
     "type": "userTriggered"
