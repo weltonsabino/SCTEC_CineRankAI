@@ -122,7 +122,11 @@ git push -u origin $branch
 
 # -- 11. Criar ou atualizar Pull Request --------------------------------------
 Write-Host "Verificando se ja existe PR para esta branch..."
-$existingPr = gh pr view $branch --repo $REPO --json number,url --jq '.url' 2>$null
+try {
+    $existingPr = gh pr view $branch --repo $REPO --json number,url --jq '.url' 2>$null
+} catch {
+    $existingPr = $null
+}
 
 if ($existingPr) {
     Write-Host "PR ja existe: $existingPr"
