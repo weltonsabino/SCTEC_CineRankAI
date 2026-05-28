@@ -167,9 +167,9 @@ $testMethods = Get-TestSummary -testFiles $layers.Tests
 # ── 12. Construir seções do body ─────────────────────────────────────────────
 
 # Objetivo
-$objetivo = "Implementação referente à Issue #${issueId}: **$prTitle**."
+$objetivo = "Implementacao referente a Issue #${issueId}: **$prTitle**."
 if ($commitCount -eq 1) {
-    $objetivo = "$($commitLines[0]) — Issue #${issueId}."
+    $objetivo = "$($commitLines[0]) - Issue #${issueId}."
 }
 
 # Principais Alterações
@@ -179,15 +179,15 @@ function Build-AlteracoesSection {
     $lines = @()
 
     if ($layers.Controllers.Count -gt 0) {
-        $lines += "**Backend — Controllers:**"
+        $lines += '**Backend - Controllers:**'
         $layers.Controllers | ForEach-Object { $lines += "  - ``$_``" }
     }
     if ($layers.UseCases.Count -gt 0) {
-        $lines += "**Backend — Use Cases:**"
+        $lines += '**Backend - Use Cases:**'
         $layers.UseCases | ForEach-Object { $lines += "  - ``$_``" }
     }
     if ($layers.Services.Count -gt 0) {
-        $lines += "**Backend — Services:**"
+        $lines += '**Backend - Services:**'
         $layers.Services | ForEach-Object { $lines += "  - ``$_``" }
     }
     if ($layers.Domain.Count -gt 0) {
@@ -265,7 +265,7 @@ function Build-ImpactoSection {
         $impactos += "- **Tratamento de erros:** handler(s) de exceção adicionado(s) ou modificado(s)."
     }
     if ($layers.Mappers.Count -gt 0) {
-        $impactos += "- **Mapeamento:** conversão entre camadas (DTO ↔ Domínio ↔ Entidade JPA) atualizada."
+        $impactos += "- **Mapeamento:** conversao entre camadas (DTO <-> Dominio <-> Entidade JPA) atualizada."
     }
     if ($testCount -gt 0) {
         $impactos += "- **Testes:** $testCount arquivo(s) de teste adicionado(s) ou modificado(s)."
@@ -294,7 +294,7 @@ function Build-EndpointsSection {
 
     if ($endpoints.Count -gt 0) {
         $table  = "| Método | Endpoint | Descrição |`n"
-        $table += "|--------|----------|-----------|`n"
+        $table += '|--------|----------|-----------|' + "`n"
         foreach ($ep in $endpoints) {
             $parts = $ep.Method -split ' ', 2
             $verb  = $parts[0]
