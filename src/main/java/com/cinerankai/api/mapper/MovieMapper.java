@@ -2,6 +2,7 @@ package com.cinerankai.api.mapper;
 
 import com.cinerankai.api.dto.request.CreateMovieRequest;
 import com.cinerankai.api.dto.request.UpdateMovieRequest;
+import com.cinerankai.api.dto.response.MovieRankingResponse;
 import com.cinerankai.api.dto.response.MovieResponse;
 import com.cinerankai.domain.model.Movie;
 import org.springframework.stereotype.Component;
@@ -63,6 +64,26 @@ public class MovieMapper {
                 .comment(movie.getComment())
                 .createdAt(movie.getCreatedAt())
                 .updatedAt(movie.getUpdatedAt())
+                .build();
+    }
+
+    /**
+     * Converte um modelo de domínio para o DTO de ranking, incluindo a posição.
+     *
+     * @param movie    modelo de domínio
+     * @param position posição no ranking (começa em 1)
+     * @return DTO de ranking
+     */
+    public MovieRankingResponse toRankingResponse(Movie movie, int position) {
+        return MovieRankingResponse.builder()
+                .position(position)
+                .id(movie.getId())
+                .title(movie.getTitle())
+                .genre(movie.getGenre())
+                .director(movie.getDirector())
+                .releaseYear(movie.getReleaseYear())
+                .rating(movie.getRating())
+                .comment(movie.getComment())
                 .build();
     }
 }

@@ -2,10 +2,12 @@ package com.cinerankai.api.controller;
 
 import com.cinerankai.api.dto.request.CreateMovieRequest;
 import com.cinerankai.api.dto.request.UpdateMovieRequest;
+import com.cinerankai.api.dto.response.MovieRankingResponse;
 import com.cinerankai.api.dto.response.MovieResponse;
 import com.cinerankai.api.mapper.MovieMapper;
 import com.cinerankai.application.port.in.CreateMovieUseCase;
 import com.cinerankai.application.port.in.DeleteMovieUseCase;
+import com.cinerankai.application.port.in.GetMovieRankingUseCase;
 import com.cinerankai.application.port.in.GetMovieUseCase;
 import com.cinerankai.application.port.in.ListMoviesUseCase;
 import com.cinerankai.application.port.in.UpdateMovieUseCase;
@@ -27,6 +29,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * Controller REST para gerenciamento de filmes.
@@ -42,6 +45,7 @@ public class MovieController {
     private final GetMovieUseCase getMovieUseCase;
     private final UpdateMovieUseCase updateMovieUseCase;
     private final DeleteMovieUseCase deleteMovieUseCase;
+    private final GetMovieRankingUseCase getMovieRankingUseCase;
     private final MovieMapper movieMapper;
 
     public MovieController(CreateMovieUseCase createMovieUseCase,
@@ -49,12 +53,14 @@ public class MovieController {
                            GetMovieUseCase getMovieUseCase,
                            UpdateMovieUseCase updateMovieUseCase,
                            DeleteMovieUseCase deleteMovieUseCase,
+                           GetMovieRankingUseCase getMovieRankingUseCase,
                            MovieMapper movieMapper) {
         this.createMovieUseCase = createMovieUseCase;
         this.listMoviesUseCase = listMoviesUseCase;
         this.getMovieUseCase = getMovieUseCase;
         this.updateMovieUseCase = updateMovieUseCase;
         this.deleteMovieUseCase = deleteMovieUseCase;
+        this.getMovieRankingUseCase = getMovieRankingUseCase;
         this.movieMapper = movieMapper;
     }
 
@@ -124,5 +130,18 @@ public class MovieController {
             @PathVariable Long id) {
         deleteMovieUseCase.execute(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/ranking")
+    @Operation(summary = "Ranking de filmes por nota", description = "Retorna todos os filmes ordenados por nota decrescente. Em caso de empate, ordena por ID crescente (ordem de cadastro).")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Ranking retornado com sucesso (pode ser lista vazia)")
+    })
+    public ResponseEntity<List<MovieRankingResponse>> ranking() {
+        var ranked = getMovieRankingUseCase.execute();
+        var response = IntStream.range(0, ranked.size())
+                .mapToObj(i -> movieMapper.toRankingResponse(ranked.get(i), i + 1))
+                .toList();
+        return ResponseEntity.ok(response);
     }
 }

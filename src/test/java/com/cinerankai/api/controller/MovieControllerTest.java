@@ -6,6 +6,7 @@ import com.cinerankai.application.exception.DuplicateMovieException;
 import com.cinerankai.application.exception.MovieNotFoundException;
 import com.cinerankai.application.port.in.CreateMovieUseCase;
 import com.cinerankai.application.port.in.DeleteMovieUseCase;
+import com.cinerankai.application.port.in.GetMovieRankingUseCase;
 import com.cinerankai.application.port.in.GetMovieUseCase;
 import com.cinerankai.application.port.in.ListMoviesUseCase;
 import com.cinerankai.application.port.in.UpdateMovieUseCase;
@@ -57,6 +58,9 @@ class MovieControllerTest {
 
     @MockBean
     private DeleteMovieUseCase deleteMovieUseCase;
+
+    @MockBean
+    private GetMovieRankingUseCase getMovieRankingUseCase;
 
     @MockBean
     private MovieMapper movieMapper;
@@ -213,5 +217,43 @@ class MovieControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1L));
+    }
+
+    @Test
+    @DisplayName("GET /movies/ranking deve retornar 200 com lista ordenada por nota")
+    void deveRetornar200ComRankingOrdenado() throws Exception {
+        // Arrange
+        Movie movieA = Movie.builder().id(1L).title("Filme A").rating(9.5).build();
+        Movie movieB = Movie.builder().id(2L).title("Filme B").rating(7.0).build();
+
+        when(getMovieRankingUseCase.execute()).thenReturn(List.of(movieA, movieB));
+        when(movieMapper.toRankingResponse(movieA, 1)).thenReturn(
+                com.cinerankai.api.dto.response.MovieRankingResponse.builder()
+                        .position(1).id(1L).title("Filme A").rating(9.5).build());
+        when(movieMapper.toRankingResponse(movieB, 2)).thenReturn(
+                com.cinerankai.api.dto.response.MovieRankingResponse.builder()
+                        .position(2).id(2L).title("Filme B").rating(7.0).build());
+
+        // Act & Assert
+        mockMvc.perform(get("/movies/ranking"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].position").value(1))
+                .andExpect(jsonPath("$[0].title").value("Filme A"))
+                .andExpect(jsonPath("$[0].rating").value(9.5))
+                .andExpect(jsonPath("$[1].position").value(2))
+                .andExpect(jsonPath("$[1].title").value("Filme B"));
+    }
+
+    @Test
+    @DisplayName("GET /movies/ranking deve retornar 200 com lista vazia quando não há filmes")
+    void deveRetornar200ComListaVaziaNoRanking() throws Exception {
+        // Arrange
+        when(getMovieRankingUseCase.execute()).thenReturn(List.of());
+
+        // Act & Assert
+        mockMvc.perform(get("/movies/ranking"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andExpect(jsonPath("$").isEmpty());
     }
 }
