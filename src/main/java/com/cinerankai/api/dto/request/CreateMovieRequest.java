@@ -35,7 +35,8 @@ public class CreateMovieRequest {
 
     @NotBlank(message = "O diretor é obrigatório")
     @Size(max = 255, message = "O nome do diretor deve ter no máximo 255 caracteres")
-    @Schema(description = "Nome do diretor", example = "Francis Ford Coppola", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Nome do diretor", example = "Francis Ford Coppola",
+            requiredMode = Schema.RequiredMode.REQUIRED)
     private String director;
 
     @NotNull(message = "O ano de lançamento é obrigatório")
@@ -47,7 +48,8 @@ public class CreateMovieRequest {
     @NotNull(message = "A nota é obrigatória")
     @DecimalMin(value = "0.0", message = "A nota deve ser no mínimo 0.0")
     @DecimalMax(value = "10.0", message = "A nota deve ser no máximo 10.0")
-    @Schema(description = "Nota atribuída ao filme (0.0 a 10.0)", example = "9.5", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Nota atribuída ao filme (0.0 a 10.0)", example = "9.5",
+            requiredMode = Schema.RequiredMode.REQUIRED)
     private Double rating;
 
     @Size(max = 2000, message = "O comentário deve ter no máximo 2000 caracteres")
