@@ -1,0 +1,217 @@
+package com.cinerankai.api.controller;
+
+import com.cinerankai.api.dto.request.CreateMovieRequest;
+import com.cinerankai.api.mapper.MovieMapper;
+import com.cinerankai.application.exception.DuplicateMovieException;
+import com.cinerankai.application.exception.MovieNotFoundException;
+import com.cinerankai.application.port.in.CreateMovieUseCase;
+import com.cinerankai.application.port.in.DeleteMovieUseCase;
+import com.cinerankai.application.port.in.GetMovieUseCase;
+import com.cinerankai.application.port.in.ListMoviesUseCase;
+import com.cinerankai.application.port.in.UpdateMovieUseCase;
+import com.cinerankai.domain.model.Movie;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(MovieController.class)
+@DisplayName("MovieController")
+class MovieControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @MockBean
+    private CreateMovieUseCase createMovieUseCase;
+
+    @MockBean
+    private ListMoviesUseCase listMoviesUseCase;
+
+    @MockBean
+    private GetMovieUseCase getMovieUseCase;
+
+    @MockBean
+    private UpdateMovieUseCase updateMovieUseCase;
+
+    @MockBean
+    private DeleteMovieUseCase deleteMovieUseCase;
+
+    @MockBean
+    private MovieMapper movieMapper;
+
+    private Movie buildMovie() {
+        return Movie.builder()
+                .id(1L)
+                .title("O Poderoso Chefão")
+                .genre("Drama")
+                .director("Francis Ford Coppola")
+                .releaseYear(1972)
+                .rating(9.5)
+                .comment("Obra-prima")
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
+    }
+
+    private CreateMovieRequest buildCreateRequest() {
+        return CreateMovieRequest.builder()
+                .title("O Poderoso Chefão")
+                .genre("Drama")
+                .director("Francis Ford Coppola")
+                .releaseYear(1972)
+                .rating(9.5)
+                .comment("Obra-prima")
+                .build();
+    }
+
+    @Test
+    @DisplayName("POST /movies deve retornar 201 quando dados válidos")
+    void deveRetornar201AoCadastrarFilme() throws Exception {
+        // Arrange
+        Movie movie = buildMovie();
+        CreateMovieRequest request = buildCreateRequest();
+
+        when(movieMapper.toDomain(any(CreateMovieRequest.class))).thenReturn(movie);
+        when(createMovieUseCase.execute(any())).thenReturn(movie);
+        when(movieMapper.toResponse(any())).thenReturn(
+                com.cinerankai.api.dto.response.MovieResponse.builder()
+                        .id(1L).title("O Poderoso Chefão").genre("Drama")
+                        .director("Francis Ford Coppola").releaseYear(1972)
+                        .rating(9.5).comment("Obra-prima")
+                        .createdAt(movie.getCreatedAt()).updatedAt(movie.getUpdatedAt())
+                        .build());
+
+        // Act & Assert
+        mockMvc.perform(post("/movies")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(1L))
+                .andExpect(jsonPath("$.title").value("O Poderoso Chefão"));
+    }
+
+    @Test
+    @DisplayName("POST /movies deve retornar 400 quando título ausente")
+    void deveRetornar400QuandoTituloAusente() throws Exception {
+        // Arrange
+        CreateMovieRequest request = CreateMovieRequest.builder()
+                .genre("Drama").director("Diretor").releaseYear(2000).rating(8.0).build();
+
+        // Act & Assert
+        mockMvc.perform(post("/movies")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("POST /movies deve retornar 409 quando filme duplicado")
+    void deveRetornar409QuandoFilmeDuplicado() throws Exception {
+        // Arrange
+        CreateMovieRequest request = buildCreateRequest();
+        when(movieMapper.toDomain(any(CreateMovieRequest.class))).thenReturn(buildMovie());
+        when(createMovieUseCase.execute(any()))
+                .thenThrow(new DuplicateMovieException("O Poderoso Chefão", 1972));
+
+        // Act & Assert
+        mockMvc.perform(post("/movies")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("GET /movies deve retornar 200 com lista de filmes")
+    void deveRetornar200ComListaDeFilmes() throws Exception {
+        // Arrange
+        Movie movie = buildMovie();
+        when(listMoviesUseCase.execute()).thenReturn(List.of(movie));
+        when(movieMapper.toResponse(any())).thenReturn(
+                com.cinerankai.api.dto.response.MovieResponse.builder()
+                        .id(1L).title("O Poderoso Chefão").build());
+
+        // Act & Assert
+        mockMvc.perform(get("/movies"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("O Poderoso Chefão"));
+    }
+
+    @Test
+    @DisplayName("GET /movies/{id} deve retornar 404 quando filme não existe")
+    void deveRetornar404QuandoFilmeNaoEncontrado() throws Exception {
+        // Arrange
+        when(getMovieUseCase.execute(99L)).thenThrow(new MovieNotFoundException(99L));
+
+        // Act & Assert
+        mockMvc.perform(get("/movies/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Filme não encontrado com id: 99"));
+    }
+
+    @Test
+    @DisplayName("DELETE /movies/{id} deve retornar 204 quando filme existe")
+    void deveRetornar204AoDeletarFilme() throws Exception {
+        // Act & Assert
+        mockMvc.perform(delete("/movies/1"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    @DisplayName("DELETE /movies/{id} deve retornar 404 quando filme não existe")
+    void deveRetornar404AoDeletarFilmeInexistente() throws Exception {
+        // Arrange
+        doThrow(new MovieNotFoundException(99L)).when(deleteMovieUseCase).execute(99L);
+
+        // Act & Assert
+        mockMvc.perform(delete("/movies/99"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("PUT /movies/{id} deve retornar 200 quando atualização bem-sucedida")
+    void deveRetornar200AoAtualizarFilme() throws Exception {
+        // Arrange
+        Movie movie = buildMovie();
+        com.cinerankai.api.dto.request.UpdateMovieRequest request =
+                com.cinerankai.api.dto.request.UpdateMovieRequest.builder()
+                        .title("O Poderoso Chefão").genre("Drama")
+                        .director("Francis Ford Coppola").releaseYear(1972)
+                        .rating(9.5).comment("Atualizado").build();
+
+        when(movieMapper.toDomain(any(com.cinerankai.api.dto.request.UpdateMovieRequest.class)))
+                .thenReturn(movie);
+        when(updateMovieUseCase.execute(eq(1L), any())).thenReturn(movie);
+        when(movieMapper.toResponse(any())).thenReturn(
+                com.cinerankai.api.dto.response.MovieResponse.builder()
+                        .id(1L).title("O Poderoso Chefão").build());
+
+        // Act & Assert
+        mockMvc.perform(put("/movies/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1L));
+    }
+}
