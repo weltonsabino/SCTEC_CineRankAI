@@ -135,11 +135,6 @@
             <property name="exceptionVariableName" value="expected|ignored"/>
         </module>
 
-        <!-- Sem modificadores desnecessários em interfaces -->
-        <module name="InterfaceMemberImpliedModifier">
-            <property name="violateImpliedPublicMethod" value="false"/>
-        </module>
-
         <!-- Modificadores em ordem padrão Java -->
         <module name="ModifierOrder"/>
 

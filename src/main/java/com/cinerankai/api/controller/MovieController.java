@@ -133,7 +133,11 @@ public class MovieController {
     }
 
     @GetMapping("/ranking")
-    @Operation(summary = "Ranking de filmes por nota", description = "Retorna todos os filmes ordenados por nota decrescente. Em caso de empate, ordena por ID crescente (ordem de cadastro).")
+    @Operation(
+            summary = "Ranking de filmes por nota",
+            description = "Retorna todos os filmes ordenados por nota decrescente."
+                    + " Em caso de empate, ordena por ID crescente (ordem de cadastro)."
+    )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Ranking retornado com sucesso (pode ser lista vazia)")
     })
