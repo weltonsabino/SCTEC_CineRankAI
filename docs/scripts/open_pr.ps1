@@ -4,9 +4,10 @@ $ErrorActionPreference = "Stop"
 $REPO = "IA-para-DEVs-SCTEC-T2/projeto-avaliativo-m12-ai-CineRankAI"
 
 # ── 1. Validação: alterações não commitadas ──────────────────────────────────
-git diff --quiet 2>&1 | Out-Null
+# Usar --exit-code em vez de --quiet para evitar exceção com ErrorActionPreference=Stop
+$null = git diff --exit-code 2>&1
 $hasDiff = $LASTEXITCODE -ne 0
-git diff --cached --quiet 2>&1 | Out-Null
+$null = git diff --cached --exit-code 2>&1
 $hasCached = $LASTEXITCODE -ne 0
 
 if ($hasDiff -or $hasCached) {
@@ -51,19 +52,21 @@ $commitType = switch -Wildcard ($branch) {
 }
 
 # ── 7. Coletar commits da branch em relação a develop ────────────────────────
-$commitLog = git log origin/develop..HEAD --pretty=format:"%s" 2>$null
+$commitLog = $null
+try { $commitLog = git log origin/develop..HEAD --pretty=format:"%s" 2>$null } catch { $commitLog = $null }
 if (-not $commitLog) {
-    $commitLog = git log develop..HEAD --pretty=format:"%s" 2>$null
+    try { $commitLog = git log develop..HEAD --pretty=format:"%s" 2>$null } catch { $commitLog = $null }
 }
-$commitLines = $commitLog -split "`n" | Where-Object { $_.Trim() -ne "" }
+$commitLines = if ($commitLog) { $commitLog -split "`n" | Where-Object { $_.Trim() -ne "" } } else { @() }
 $commitCount = $commitLines.Count
 
 # ── 8. Coletar arquivos alterados em relação a develop ───────────────────────
-$changedFiles = git diff origin/develop..HEAD --name-only 2>$null
+$changedFiles = $null
+try { $changedFiles = git diff origin/develop..HEAD --name-only 2>$null } catch { $changedFiles = $null }
 if (-not $changedFiles) {
-    $changedFiles = git diff develop..HEAD --name-only 2>$null
+    try { $changedFiles = git diff develop..HEAD --name-only 2>$null } catch { $changedFiles = $null }
 }
-$fileList = $changedFiles -split "`n" | Where-Object { $_.Trim() -ne "" }
+$fileList = if ($changedFiles) { $changedFiles -split "`n" | Where-Object { $_.Trim() -ne "" } } else { @() }
 
 # ── 9. Classificar arquivos por camada ───────────────────────────────────────
 function Get-FilesByLayer {
@@ -115,8 +118,8 @@ function Get-DetectedEndpoints {
 
     $endpoints = @()
     foreach ($f in $controllerFiles) {
-        $diffContent = git show "origin/develop:$f" 2>$null
-        $currentContent = git show "HEAD:$f" 2>$null
+        $currentContent = $null
+        try { $currentContent = git show "HEAD:$f" 2>$null } catch { $currentContent = $null }
         if (-not $currentContent) { continue }
 
         $lines = $currentContent -split "`n"
@@ -142,7 +145,7 @@ function Get-DetectedEndpoints {
     return $endpoints
 }
 
-$detectedEndpoints = Get-DetectedEndpoints -controllerFiles $layers.Controllers
+$detectedEndpoints = Get-DetectedEndpoints -controllerFiles ([string[]]$layers.Controllers)
 
 # ── 11. Detectar testes adicionados ──────────────────────────────────────────
 function Get-TestSummary {
@@ -152,7 +155,8 @@ function Get-TestSummary {
 
     $testMethods = @()
     foreach ($f in $testFiles) {
-        $content = git show "HEAD:$f" 2>$null
+        $content = $null
+        try { $content = git show "HEAD:$f" 2>$null } catch { $content = $null }
         if (-not $content) { continue }
         $matches = [regex]::Matches($content, '@Test[\s\S]*?void\s+(\w+)\s*\(')
         foreach ($m in $matches) {
@@ -162,7 +166,7 @@ function Get-TestSummary {
     return $testMethods
 }
 
-$testMethods = Get-TestSummary -testFiles $layers.Tests
+$testMethods = Get-TestSummary -testFiles ([string[]]$layers.Tests)
 
 # ── 12. Construir seções do body ─────────────────────────────────────────────
 
@@ -309,7 +313,7 @@ function Build-EndpointsSection {
     return ("Controllers modificados (endpoints não detectados automaticamente):`n" + ($lines -join "`n"))
 }
 
-$endpointsSection = Build-EndpointsSection -endpoints $detectedEndpoints -controllerFiles $layers.Controllers
+$endpointsSection = Build-EndpointsSection -endpoints $detectedEndpoints -controllerFiles ([string[]]$layers.Controllers)
 
 # Testes
 function Build-TestesSection {
@@ -335,7 +339,7 @@ function Build-TestesSection {
     return ($lines -join "`n")
 }
 
-$testesSection = Build-TestesSection -testFiles $layers.Tests -methods $testMethods
+$testesSection = Build-TestesSection -testFiles ([string[]]$layers.Tests) -methods $testMethods
 
 # Commits
 $commitBullets = if ($commitLines.Count -gt 0) {
@@ -412,7 +416,7 @@ try {
 if ($existingPr) {
     Write-Host "PR ja existe: $existingPr"
     Write-Host "Atualizando body do PR..."
-    gh pr edit $existingPr --repo $REPO --body-file $bodyFile
+    gh pr edit $existingPr --body-file $bodyFile
     $prUrl = $existingPr
     Write-Host "Body do PR atualizado: $prUrl"
 } else {
