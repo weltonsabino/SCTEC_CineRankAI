@@ -318,6 +318,36 @@ Colunas: Backlog → A Fazer → Em Andamento → Bloqueado → Em Revisão → 
 
 ---
 
+## ⚙️ Pipeline CI/CD
+
+O projeto utiliza **GitHub Actions** para validação automática a cada push ou pull request.
+
+| Gatilho | Branches |
+|---|---|
+| `push` | `main`, `develop`, `feature/**`, `bugfix/**` |
+| `pull_request` | `main`, `develop` |
+
+### Jobs configurados
+
+| Job | Descrição |
+|---|---|
+| **Backend** | Compila, executa testes e gera JAR (Java 21 + Maven) |
+| **Frontend** | Lint, testes e build (Node.js + Vite) — ativado quando `frontend/package.json` existir |
+
+### Comandos executados no CI
+
+```bash
+# Backend
+mvn clean compile          # compilação
+mvn test                   # testes unitários e de controller
+mvn clean package -DskipTests  # geração do JAR
+```
+
+> 📄 Documentação completa do pipeline: [`docs/pipeline-ci-cd.md`](docs/pipeline-ci-cd.md)
+> 🤖 Pipeline criado com suporte de IA (Kiro) — prompts registrados em [`docs/prompts/`](docs/prompts/)
+
+---
+
 ## 📖 Documentação da API
 
 ```

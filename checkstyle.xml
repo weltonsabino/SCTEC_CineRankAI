@@ -1,0 +1,167 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+        "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+        "https://checkstyle.org/dtds/configuration_1_3.dtd">
+
+<!--
+    Configuração Checkstyle — CineRank AI
+    Baseada no Google Java Style Guide com ajustes para o projeto.
+    Foco: consistência, legibilidade e boas práticas — sem overengineering.
+
+    ATENÇÃO: Existem violações conhecidas no código atual.
+    Issue de ajuste: a ser criada no GitHub para correção das violações.
+-->
+<module name="Checker">
+
+    <property name="charset" value="UTF-8"/>
+    <property name="severity" value="error"/>
+    <property name="fileExtensions" value="java"/>
+
+    <!-- Suprime verificações em arquivos gerados ou de configuração -->
+    <module name="BeforeExecutionExclusionFileFilter">
+        <property name="fileNamePattern" value="module\-info\.java$"/>
+    </module>
+
+    <!-- ─── Verificações de arquivo ─────────────────────────────────────── -->
+
+    <!-- Arquivo não pode terminar sem newline -->
+    <module name="NewlineAtEndOfFile"/>
+
+    <!-- Sem espaços em branco no final das linhas -->
+    <module name="RegexpSingleline">
+        <property name="format" value="\s+$"/>
+        <property name="minimum" value="0"/>
+        <property name="maximum" value="0"/>
+        <property name="message" value="Linha não pode terminar com espaços em branco."/>
+    </module>
+
+    <!-- Comprimento máximo de linha: 120 caracteres -->
+    <module name="LineLength">
+        <property name="max" value="120"/>
+        <property name="ignorePattern" value="^package.*|^import.*|a href|href|http://|https://|ftp://"/>
+    </module>
+
+    <!-- ─── Verificações de árvore (por arquivo Java) ───────────────────── -->
+    <module name="TreeWalker">
+
+        <!-- ── Imports ──────────────────────────────────────────────────── -->
+
+        <!-- Sem imports com wildcard (ex: import java.util.*) -->
+        <module name="AvoidStarImport"/>
+
+        <!-- Sem imports não utilizados -->
+        <module name="UnusedImports"/>
+
+        <!-- Sem imports redundantes (do mesmo pacote ou java.lang) -->
+        <module name="RedundantImport"/>
+
+        <!-- ── Nomenclatura ─────────────────────────────────────────────── -->
+
+        <!-- Classes: PascalCase -->
+        <module name="TypeName">
+            <property name="format" value="^[A-Z][a-zA-Z0-9]*$"/>
+        </module>
+
+        <!-- Métodos: camelCase -->
+        <module name="MethodName">
+            <property name="format" value="^[a-z][a-zA-Z0-9]*$"/>
+        </module>
+
+        <!-- Variáveis locais e parâmetros: camelCase -->
+        <module name="LocalVariableName">
+            <property name="format" value="^[a-z][a-zA-Z0-9]*$"/>
+        </module>
+        <module name="ParameterName">
+            <property name="format" value="^[a-z][a-zA-Z0-9]*$"/>
+        </module>
+
+        <!-- Campos de instância: camelCase -->
+        <module name="MemberName">
+            <property name="format" value="^[a-z][a-zA-Z0-9]*$"/>
+        </module>
+
+        <!-- Constantes: UPPER_SNAKE_CASE -->
+        <module name="ConstantName">
+            <property name="format" value="^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$"/>
+        </module>
+
+        <!-- Pacotes: lowercase sem underscores -->
+        <module name="PackageName">
+            <property name="format" value="^[a-z]+(\.[a-z][a-z0-9]*)*$"/>
+        </module>
+
+        <!-- ── Espaçamento e formatação ─────────────────────────────────── -->
+
+        <!-- Sem espaço antes de ponto-e-vírgula -->
+        <module name="NoWhitespaceBefore">
+            <property name="tokens" value="SEMI,POST_INC,POST_DEC"/>
+        </module>
+
+        <!-- Espaço após vírgulas e ponto-e-vírgulas em for -->
+        <module name="WhitespaceAfter">
+            <property name="tokens" value="COMMA,SEMI"/>
+        </module>
+
+        <!-- Sem múltiplas linhas em branco consecutivas -->
+        <module name="EmptyLineSeparator">
+            <property name="allowNoEmptyLineBetweenFields" value="true"/>
+            <property name="allowMultipleEmptyLines" value="false"/>
+            <property name="allowMultipleEmptyLinesInsideClassMembers" value="false"/>
+            <property name="tokens"
+                      value="IMPORT,STATIC_IMPORT,CLASS_DEF,INTERFACE_DEF,ENUM_DEF,
+                             STATIC_INIT,INSTANCE_INIT,METHOD_DEF,CTOR_DEF,VARIABLE_DEF,RECORD_DEF,COMPACT_CTOR_DEF"/>
+        </module>
+
+        <!-- Chaves de abertura na mesma linha (K&R style) -->
+        <module name="LeftCurly"/>
+
+        <!-- Chaves obrigatórias em if/else/for/while/do -->
+        <module name="NeedBraces"/>
+
+        <!-- Posição do else/catch/finally -->
+        <module name="RightCurly">
+            <property name="option" value="same"/>
+            <property name="tokens"
+                      value="LITERAL_TRY,LITERAL_CATCH,LITERAL_FINALLY,LITERAL_IF,LITERAL_ELSE"/>
+        </module>
+
+        <!-- ── Boas práticas ────────────────────────────────────────────── -->
+
+        <!-- Sem uso de == para comparar Strings -->
+        <module name="StringLiteralEquality"/>
+
+        <!-- Sem blocos catch vazios (sem comentário explicativo) -->
+        <module name="EmptyCatchBlock">
+            <property name="exceptionVariableName" value="expected|ignored"/>
+        </module>
+
+        <!-- Sem modificadores desnecessários em interfaces -->
+        <module name="InterfaceMemberImpliedModifier">
+            <property name="violateImpliedPublicMethod" value="false"/>
+        </module>
+
+        <!-- Modificadores em ordem padrão Java -->
+        <module name="ModifierOrder"/>
+
+        <!-- Sem modificadores redundantes -->
+        <module name="RedundantModifier"/>
+
+        <!-- Sem declarações de variáveis múltiplas na mesma linha -->
+        <module name="MultipleVariableDeclarations"/>
+
+        <!-- Uma instrução por linha -->
+        <module name="OneStatementPerLine"/>
+
+        <!-- Sem fall-through em switch sem comentário -->
+        <module name="FallThrough"/>
+
+        <!-- ── Complexidade ─────────────────────────────────────────────── -->
+
+        <!-- Máximo de parâmetros por método: 8 -->
+        <module name="ParameterNumber">
+            <property name="max" value="8"/>
+        </module>
+
+    </module>
+
+</module>
