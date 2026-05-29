@@ -7,6 +7,7 @@ import com.cinerankai.application.exception.MovieNotFoundException;
 import com.cinerankai.application.port.in.CreateMovieUseCase;
 import com.cinerankai.application.port.in.DeleteMovieUseCase;
 import com.cinerankai.application.port.in.GetMovieRankingUseCase;
+import com.cinerankai.application.port.in.GetMovieStatisticsUseCase;
 import com.cinerankai.application.port.in.GetMovieUseCase;
 import com.cinerankai.application.port.in.ListMoviesUseCase;
 import com.cinerankai.application.port.in.UpdateMovieUseCase;
@@ -61,6 +62,9 @@ class MovieControllerTest {
 
     @MockBean
     private GetMovieRankingUseCase getMovieRankingUseCase;
+
+    @MockBean
+    private GetMovieStatisticsUseCase getMovieStatisticsUseCase;
 
     @MockBean
     private MovieMapper movieMapper;
@@ -255,5 +259,81 @@ class MovieControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test
+    @DisplayName("GET /movies/statistics deve retornar 200 com estatísticas")
+    void deveRetornar200ComEstatisticas() throws Exception {
+        // Arrange
+        com.cinerankai.domain.model.MovieStatistics stats =
+                com.cinerankai.domain.model.MovieStatistics.builder()
+                        .totalMovies(2)
+                        .averageRating(8.75)
+                        .bestMovie(Movie.builder().id(1L).title("Filme A").rating(9.5).build())
+                        .worstMovie(Movie.builder().id(2L).title("Filme B").rating(8.0).build())
+                        .moviesByGenre(java.util.Map.of("Drama", 2L))
+                        .build();
+
+        com.cinerankai.api.dto.response.MovieStatisticsResponse response =
+                com.cinerankai.api.dto.response.MovieStatisticsResponse.builder()
+                        .totalMovies(2)
+                        .averageRating(8.75)
+                        .bestMovie(com.cinerankai.api.dto.response.MovieResponse.builder()
+                                .id(1L).title("Filme A").rating(9.5).build())
+                        .worstMovie(com.cinerankai.api.dto.response.MovieResponse.builder()
+                                .id(2L).title("Filme B").rating(8.0).build())
+                        .moviesByGenre(List.of(
+                                com.cinerankai.api.dto.response.GenreCountResponse.builder()
+                                        .genre("Drama").count(2L).build()))
+                        .build();
+
+        when(getMovieStatisticsUseCase.execute()).thenReturn(stats);
+        when(movieMapper.toStatisticsResponse(stats)).thenReturn(response);
+
+        // Act & Assert
+        mockMvc.perform(get("/movies/statistics"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalMovies").value(2))
+                .andExpect(jsonPath("$.averageRating").value(8.75))
+                .andExpect(jsonPath("$.bestMovie.title").value("Filme A"))
+                .andExpect(jsonPath("$.worstMovie.title").value("Filme B"))
+                .andExpect(jsonPath("$.moviesByGenre[0].genre").value("Drama"))
+                .andExpect(jsonPath("$.moviesByGenre[0].count").value(2));
+    }
+
+    @Test
+    @DisplayName("GET /movies/statistics deve retornar 200 com valores zerados quando não há filmes")
+    void deveRetornar200ComEstatisticasVazias() throws Exception {
+        // Arrange
+        com.cinerankai.domain.model.MovieStatistics stats =
+                com.cinerankai.domain.model.MovieStatistics.builder()
+                        .totalMovies(0)
+                        .averageRating(0.0)
+                        .bestMovie(null)
+                        .worstMovie(null)
+                        .moviesByGenre(java.util.Map.of())
+                        .build();
+
+        com.cinerankai.api.dto.response.MovieStatisticsResponse response =
+                com.cinerankai.api.dto.response.MovieStatisticsResponse.builder()
+                        .totalMovies(0)
+                        .averageRating(0.0)
+                        .bestMovie(null)
+                        .worstMovie(null)
+                        .moviesByGenre(List.of())
+                        .build();
+
+        when(getMovieStatisticsUseCase.execute()).thenReturn(stats);
+        when(movieMapper.toStatisticsResponse(stats)).thenReturn(response);
+
+        // Act & Assert
+        mockMvc.perform(get("/movies/statistics"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalMovies").value(0))
+                .andExpect(jsonPath("$.averageRating").value(0.0))
+                .andExpect(jsonPath("$.bestMovie").doesNotExist())
+                .andExpect(jsonPath("$.worstMovie").doesNotExist())
+                .andExpect(jsonPath("$.moviesByGenre").isArray())
+                .andExpect(jsonPath("$.moviesByGenre").isEmpty());
     }
 }
