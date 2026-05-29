@@ -170,10 +170,46 @@ $testMethods = Get-TestSummary -testFiles ([string[]]$layers.Tests)
 # ── 12. Construir secoes do body ─────────────────────────────────────────────
 
 # Objetivo
-$objetivo = "Implementacao referente a Issue #${issueId}: **$prTitle**."
+$objetivoBase = "Implementacao referente a Issue #${issueId}: **$prTitle**."
+
+# Resumo do que foi feito com base nos commits e camadas alteradas
+$resumoPartes = @()
+
 if ($commitCount -eq 1) {
-    $objetivo = "$($commitLines[0]) - Issue #${issueId}."
+    $resumoPartes += $commitLines[0]
+} elseif ($commitCount -gt 1) {
+    $resumoPartes += "$commitCount commits realizados nesta branch."
 }
+
+$camadasAlteradas = @()
+if ($layers.Controllers.Count -gt 0) { $camadasAlteradas += "controllers" }
+if ($layers.UseCases.Count    -gt 0) { $camadasAlteradas += "use cases" }
+if ($layers.Services.Count    -gt 0) { $camadasAlteradas += "services" }
+if ($layers.Domain.Count      -gt 0) { $camadasAlteradas += "dominio" }
+if ($layers.DTOs.Count        -gt 0) { $camadasAlteradas += "DTOs" }
+if ($layers.Mappers.Count     -gt 0) { $camadasAlteradas += "mappers" }
+if ($layers.Exceptions.Count  -gt 0) { $camadasAlteradas += "tratamento de excecoes" }
+if ($layers.Persistence.Count -gt 0) { $camadasAlteradas += "persistencia" }
+if ($layers.Config.Count      -gt 0) { $camadasAlteradas += "configuracao" }
+if ($layers.Tests.Count       -gt 0) { $camadasAlteradas += "testes" }
+if ($layers.Frontend.Count    -gt 0) { $camadasAlteradas += "frontend" }
+if ($layers.CiCd.Count        -gt 0) { $camadasAlteradas += "CI/CD" }
+if ($layers.Docs.Count        -gt 0) { $camadasAlteradas += "documentacao" }
+
+if ($camadasAlteradas.Count -gt 0) {
+    $resumoPartes += "Camadas impactadas: " + ($camadasAlteradas -join ", ") + "."
+}
+
+if ($fileList.Count -gt 0) {
+    $resumoPartes += "$($fileList.Count) arquivo(s) alterado(s) no total."
+}
+
+$resumo = if ($resumoPartes.Count -gt 0) {
+    $resumoLines = $resumoPartes | ForEach-Object { "> $_" }
+    "`n`n" + ($resumoLines -join "`n")
+} else { "" }
+
+$objetivo = "$objetivoBase$resumo"
 
 # Principais Alteracoes — resumo por camada (sem listar arquivos individuais)
 function Build-AlteracoesSection {

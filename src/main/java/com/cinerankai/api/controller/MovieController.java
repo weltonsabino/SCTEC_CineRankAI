@@ -4,10 +4,12 @@ import com.cinerankai.api.dto.request.CreateMovieRequest;
 import com.cinerankai.api.dto.request.UpdateMovieRequest;
 import com.cinerankai.api.dto.response.MovieRankingResponse;
 import com.cinerankai.api.dto.response.MovieResponse;
+import com.cinerankai.api.dto.response.MovieStatisticsResponse;
 import com.cinerankai.api.mapper.MovieMapper;
 import com.cinerankai.application.port.in.CreateMovieUseCase;
 import com.cinerankai.application.port.in.DeleteMovieUseCase;
 import com.cinerankai.application.port.in.GetMovieRankingUseCase;
+import com.cinerankai.application.port.in.GetMovieStatisticsUseCase;
 import com.cinerankai.application.port.in.GetMovieUseCase;
 import com.cinerankai.application.port.in.ListMoviesUseCase;
 import com.cinerankai.application.port.in.UpdateMovieUseCase;
@@ -46,6 +48,7 @@ public class MovieController {
     private final UpdateMovieUseCase updateMovieUseCase;
     private final DeleteMovieUseCase deleteMovieUseCase;
     private final GetMovieRankingUseCase getMovieRankingUseCase;
+    private final GetMovieStatisticsUseCase getMovieStatisticsUseCase;
     private final MovieMapper movieMapper;
 
     public MovieController(CreateMovieUseCase createMovieUseCase,
@@ -54,6 +57,7 @@ public class MovieController {
                            UpdateMovieUseCase updateMovieUseCase,
                            DeleteMovieUseCase deleteMovieUseCase,
                            GetMovieRankingUseCase getMovieRankingUseCase,
+                           GetMovieStatisticsUseCase getMovieStatisticsUseCase,
                            MovieMapper movieMapper) {
         this.createMovieUseCase = createMovieUseCase;
         this.listMoviesUseCase = listMoviesUseCase;
@@ -61,6 +65,7 @@ public class MovieController {
         this.updateMovieUseCase = updateMovieUseCase;
         this.deleteMovieUseCase = deleteMovieUseCase;
         this.getMovieRankingUseCase = getMovieRankingUseCase;
+        this.getMovieStatisticsUseCase = getMovieStatisticsUseCase;
         this.movieMapper = movieMapper;
     }
 
@@ -147,5 +152,19 @@ public class MovieController {
                 .mapToObj(i -> movieMapper.toRankingResponse(ranked.get(i), i + 1))
                 .toList();
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/statistics")
+    @Operation(
+            summary = "Estatísticas dos filmes",
+            description = "Retorna estatísticas agregadas: total de filmes, média das notas,"
+                    + " melhor e pior filme avaliado, e contagem por gênero."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Estatísticas retornadas com sucesso")
+    })
+    public ResponseEntity<MovieStatisticsResponse> statistics() {
+        var stats = getMovieStatisticsUseCase.execute();
+        return ResponseEntity.ok(movieMapper.toStatisticsResponse(stats));
     }
 }
