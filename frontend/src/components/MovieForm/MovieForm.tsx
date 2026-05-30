@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import type { CreateMovieRequest } from '../../types/movie';
+import GenreSelect from '../GenreSelect/GenreSelect';
 import styles from './MovieForm.module.css';
 
 interface FormErrors {
   title?: string;
-  genre?: string;
+  genres?: string;
   director?: string;
   releaseYear?: string;
   rating?: string;
@@ -22,7 +23,7 @@ const CURRENT_YEAR = new Date().getFullYear();
  */
 export default function MovieForm({ onSubmit, isLoading }: MovieFormProps) {
   const [title, setTitle] = useState('');
-  const [genre, setGenre] = useState('');
+  const [genres, setGenres] = useState<string[]>([]);
   const [director, setDirector] = useState('');
   const [releaseYear, setReleaseYear] = useState('');
   const [rating, setRating] = useState('');
@@ -33,7 +34,7 @@ export default function MovieForm({ onSubmit, isLoading }: MovieFormProps) {
     const newErrors: FormErrors = {};
 
     if (!title.trim()) newErrors.title = 'Título é obrigatório.';
-    if (!genre.trim()) newErrors.genre = 'Gênero é obrigatório.';
+    if (genres.length === 0) newErrors.genres = 'Selecione ao menos um gênero.';
     if (!director.trim()) newErrors.director = 'Diretor é obrigatório.';
 
     const year = Number(releaseYear);
@@ -60,7 +61,7 @@ export default function MovieForm({ onSubmit, isLoading }: MovieFormProps) {
 
     await onSubmit({
       title: title.trim(),
-      genre: genre.trim(),
+      genres,
       director: director.trim(),
       releaseYear: Number(releaseYear),
       rating: Number(rating),
@@ -85,17 +86,13 @@ export default function MovieForm({ onSubmit, isLoading }: MovieFormProps) {
       </div>
 
       <div className={styles.field}>
-        <label htmlFor="genre" className={styles.label}>Gênero *</label>
-        <input
-          id="genre"
-          type="text"
-          className={`${styles.input}${errors.genre ? ` ${styles.inputError}` : ''}`}
-          value={genre}
-          onChange={(e) => setGenre(e.target.value)}
-          placeholder="Ex: Ficção Científica"
+        <label className={styles.label}>Gêneros *</label>
+        <GenreSelect
+          selected={genres}
+          onChange={setGenres}
           disabled={isLoading}
+          error={errors.genres}
         />
-        {errors.genre && <span className={styles.errorMsg}>{errors.genre}</span>}
       </div>
 
       <div className={styles.field}>
@@ -126,7 +123,9 @@ export default function MovieForm({ onSubmit, isLoading }: MovieFormProps) {
             max={CURRENT_YEAR}
             disabled={isLoading}
           />
-          {errors.releaseYear && <span className={styles.errorMsg}>{errors.releaseYear}</span>}
+          {errors.releaseYear && (
+            <span className={styles.errorMsg}>{errors.releaseYear}</span>
+          )}
         </div>
 
         <div className={styles.field}>

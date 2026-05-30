@@ -11,6 +11,7 @@ import com.cinerankai.application.port.in.GetMovieStatisticsUseCase;
 import com.cinerankai.application.port.in.GetMovieUseCase;
 import com.cinerankai.application.port.in.ListMoviesUseCase;
 import com.cinerankai.application.port.in.UpdateMovieUseCase;
+import com.cinerankai.domain.model.Genre;
 import com.cinerankai.domain.model.Movie;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
@@ -73,7 +74,7 @@ class MovieControllerTest {
         return Movie.builder()
                 .id(1L)
                 .title("O Poderoso Chefão")
-                .genre("Drama")
+                .genres(List.of(Genre.DRAMA))
                 .director("Francis Ford Coppola")
                 .releaseYear(1972)
                 .rating(9.5)
@@ -86,7 +87,7 @@ class MovieControllerTest {
     private CreateMovieRequest buildCreateRequest() {
         return CreateMovieRequest.builder()
                 .title("O Poderoso Chefão")
-                .genre("Drama")
+                .genres(List.of("DRAMA"))
                 .director("Francis Ford Coppola")
                 .releaseYear(1972)
                 .rating(9.5)
@@ -105,10 +106,12 @@ class MovieControllerTest {
         when(createMovieUseCase.execute(any())).thenReturn(movie);
         when(movieMapper.toResponse(any())).thenReturn(
                 com.cinerankai.api.dto.response.MovieResponse.builder()
-                        .id(1L).title("O Poderoso Chefão").genre("Drama")
+                        .id(1L).title("O Poderoso Chefão")
+                        .genres(List.of("DRAMA"))
                         .director("Francis Ford Coppola").releaseYear(1972)
                         .rating(9.5).comment("Obra-prima")
-                        .createdAt(movie.getCreatedAt()).updatedAt(movie.getUpdatedAt())
+                        .createdAt(movie.getCreatedAt())
+                        .updatedAt(movie.getUpdatedAt())
                         .build());
 
         // Act & Assert
@@ -125,7 +128,8 @@ class MovieControllerTest {
     void deveRetornar400QuandoTituloAusente() throws Exception {
         // Arrange
         CreateMovieRequest request = CreateMovieRequest.builder()
-                .genre("Drama").director("Diretor").releaseYear(2000).rating(8.0).build();
+                .genres(List.of("DRAMA")).director("Diretor")
+                .releaseYear(2000).rating(8.0).build();
 
         // Act & Assert
         mockMvc.perform(post("/movies")
@@ -175,7 +179,8 @@ class MovieControllerTest {
         // Act & Assert
         mockMvc.perform(get("/movies/99"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("Filme não encontrado com id: 99"));
+                .andExpect(jsonPath("$.message")
+                        .value("Filme não encontrado com id: 99"));
     }
 
     @Test
@@ -204,11 +209,12 @@ class MovieControllerTest {
         Movie movie = buildMovie();
         com.cinerankai.api.dto.request.UpdateMovieRequest request =
                 com.cinerankai.api.dto.request.UpdateMovieRequest.builder()
-                        .title("O Poderoso Chefão").genre("Drama")
+                        .title("O Poderoso Chefão").genres(List.of("DRAMA"))
                         .director("Francis Ford Coppola").releaseYear(1972)
                         .rating(9.5).comment("Atualizado").build();
 
-        when(movieMapper.toDomain(any(com.cinerankai.api.dto.request.UpdateMovieRequest.class)))
+        when(movieMapper.toDomain(
+                any(com.cinerankai.api.dto.request.UpdateMovieRequest.class)))
                 .thenReturn(movie);
         when(updateMovieUseCase.execute(eq(1L), any())).thenReturn(movie);
         when(movieMapper.toResponse(any())).thenReturn(
@@ -249,7 +255,7 @@ class MovieControllerTest {
     }
 
     @Test
-    @DisplayName("GET /movies/ranking deve retornar 200 com lista vazia quando não há filmes")
+    @DisplayName("GET /movies/ranking deve retornar 200 com lista vazia")
     void deveRetornar200ComListaVaziaNoRanking() throws Exception {
         // Arrange
         when(getMovieRankingUseCase.execute()).thenReturn(List.of());
@@ -269,22 +275,27 @@ class MovieControllerTest {
                 com.cinerankai.domain.model.MovieStatistics.builder()
                         .totalMovies(2)
                         .averageRating(8.75)
-                        .bestMovie(Movie.builder().id(1L).title("Filme A").rating(9.5).build())
-                        .worstMovie(Movie.builder().id(2L).title("Filme B").rating(8.0).build())
-                        .moviesByGenre(java.util.Map.of("Drama", 2L))
+                        .bestMovie(Movie.builder().id(1L).title("Filme A")
+                                .rating(9.5).build())
+                        .worstMovie(Movie.builder().id(2L).title("Filme B")
+                                .rating(8.0).build())
+                        .moviesByGenre(java.util.Map.of("DRAMA", 2L))
                         .build();
 
         com.cinerankai.api.dto.response.MovieStatisticsResponse response =
                 com.cinerankai.api.dto.response.MovieStatisticsResponse.builder()
                         .totalMovies(2)
                         .averageRating(8.75)
-                        .bestMovie(com.cinerankai.api.dto.response.MovieResponse.builder()
+                        .bestMovie(com.cinerankai.api.dto.response.MovieResponse
+                                .builder()
                                 .id(1L).title("Filme A").rating(9.5).build())
-                        .worstMovie(com.cinerankai.api.dto.response.MovieResponse.builder()
+                        .worstMovie(com.cinerankai.api.dto.response.MovieResponse
+                                .builder()
                                 .id(2L).title("Filme B").rating(8.0).build())
                         .moviesByGenre(List.of(
-                                com.cinerankai.api.dto.response.GenreCountResponse.builder()
-                                        .genre("Drama").count(2L).build()))
+                                com.cinerankai.api.dto.response.GenreCountResponse
+                                        .builder()
+                                        .genre("DRAMA").count(2L).build()))
                         .build();
 
         when(getMovieStatisticsUseCase.execute()).thenReturn(stats);
@@ -297,12 +308,12 @@ class MovieControllerTest {
                 .andExpect(jsonPath("$.averageRating").value(8.75))
                 .andExpect(jsonPath("$.bestMovie.title").value("Filme A"))
                 .andExpect(jsonPath("$.worstMovie.title").value("Filme B"))
-                .andExpect(jsonPath("$.moviesByGenre[0].genre").value("Drama"))
+                .andExpect(jsonPath("$.moviesByGenre[0].genre").value("DRAMA"))
                 .andExpect(jsonPath("$.moviesByGenre[0].count").value(2));
     }
 
     @Test
-    @DisplayName("GET /movies/statistics deve retornar 200 com valores zerados quando não há filmes")
+    @DisplayName("GET /movies/statistics deve retornar 200 com valores zerados")
     void deveRetornar200ComEstatisticasVazias() throws Exception {
         // Arrange
         com.cinerankai.domain.model.MovieStatistics stats =

@@ -2,6 +2,7 @@ package com.cinerankai.api.controller;
 
 import com.cinerankai.api.dto.request.CreateMovieRequest;
 import com.cinerankai.api.dto.request.UpdateMovieRequest;
+import com.cinerankai.api.dto.response.GenreResponse;
 import com.cinerankai.api.dto.response.MovieRankingResponse;
 import com.cinerankai.api.dto.response.MovieResponse;
 import com.cinerankai.api.dto.response.MovieStatisticsResponse;
@@ -13,6 +14,7 @@ import com.cinerankai.application.port.in.GetMovieStatisticsUseCase;
 import com.cinerankai.application.port.in.GetMovieUseCase;
 import com.cinerankai.application.port.in.ListMoviesUseCase;
 import com.cinerankai.application.port.in.UpdateMovieUseCase;
+import com.cinerankai.domain.model.Genre;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -30,6 +32,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -39,7 +42,8 @@ import java.util.stream.IntStream;
  */
 @RestController
 @RequestMapping("/movies")
-@Tag(name = "Movies", description = "Gerenciamento de filmes — cadastro, consulta, atualização e remoção")
+@Tag(name = "Movies",
+        description = "Gerenciamento de filmes — cadastro, consulta, atualização e remoção")
 public class MovieController {
 
     private final CreateMovieUseCase createMovieUseCase;
@@ -70,22 +74,28 @@ public class MovieController {
     }
 
     @PostMapping
-    @Operation(summary = "Cadastrar filme", description = "Registra um novo filme com sua avaliação")
+    @Operation(summary = "Cadastrar filme",
+            description = "Registra um novo filme com sua avaliação")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Filme cadastrado com sucesso"),
-            @ApiResponse(responseCode = "400", description = "Dados inválidos ou campos obrigatórios ausentes"),
-            @ApiResponse(responseCode = "409", description = "Já existe um filme com o mesmo título e ano")
+            @ApiResponse(responseCode = "400",
+                    description = "Dados inválidos ou campos obrigatórios ausentes"),
+            @ApiResponse(responseCode = "409",
+                    description = "Já existe um filme com o mesmo título e ano")
     })
-    public ResponseEntity<MovieResponse> create(@Valid @RequestBody CreateMovieRequest request) {
+    public ResponseEntity<MovieResponse> create(
+            @Valid @RequestBody CreateMovieRequest request) {
         var movie = movieMapper.toDomain(request);
         var saved = createMovieUseCase.execute(movie);
         return ResponseEntity.status(HttpStatus.CREATED).body(movieMapper.toResponse(saved));
     }
 
     @GetMapping
-    @Operation(summary = "Listar filmes", description = "Retorna todos os filmes cadastrados")
+    @Operation(summary = "Listar filmes",
+            description = "Retorna todos os filmes cadastrados")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Lista retornada com sucesso (pode ser vazia)")
+            @ApiResponse(responseCode = "200",
+                    description = "Lista retornada com sucesso (pode ser vazia)")
     })
     public ResponseEntity<List<MovieResponse>> listAll() {
         var movies = listMoviesUseCase.execute().stream()
@@ -95,7 +105,8 @@ public class MovieController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Buscar filme por ID", description = "Retorna os detalhes de um filme específico")
+    @Operation(summary = "Buscar filme por ID",
+            description = "Retorna os detalhes de um filme específico")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Filme encontrado"),
             @ApiResponse(responseCode = "404", description = "Filme não encontrado")
@@ -108,12 +119,14 @@ public class MovieController {
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Atualizar filme", description = "Atualiza todos os dados de um filme existente")
+    @Operation(summary = "Atualizar filme",
+            description = "Atualiza todos os dados de um filme existente")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Filme atualizado com sucesso"),
             @ApiResponse(responseCode = "400", description = "Dados inválidos"),
             @ApiResponse(responseCode = "404", description = "Filme não encontrado"),
-            @ApiResponse(responseCode = "409", description = "Já existe outro filme com o mesmo título e ano")
+            @ApiResponse(responseCode = "409",
+                    description = "Já existe outro filme com o mesmo título e ano")
     })
     public ResponseEntity<MovieResponse> update(
             @Parameter(description = "ID do filme", required = true)
@@ -137,6 +150,19 @@ public class MovieController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/genres")
+    @Operation(summary = "Listar gêneros disponíveis",
+            description = "Retorna todos os gêneros cinematográficos aceitos pelo sistema")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Lista de gêneros retornada")
+    })
+    public ResponseEntity<List<GenreResponse>> listGenres() {
+        List<GenreResponse> genres = Arrays.stream(Genre.values())
+                .map(g -> new GenreResponse(g.name(), g.getDisplayName()))
+                .toList();
+        return ResponseEntity.ok(genres);
+    }
+
     @GetMapping("/ranking")
     @Operation(
             summary = "Ranking de filmes por nota",
@@ -144,7 +170,8 @@ public class MovieController {
                     + " Em caso de empate, ordena por ID crescente (ordem de cadastro)."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Ranking retornado com sucesso (pode ser lista vazia)")
+            @ApiResponse(responseCode = "200",
+                    description = "Ranking retornado com sucesso (pode ser lista vazia)")
     })
     public ResponseEntity<List<MovieRankingResponse>> ranking() {
         var ranked = getMovieRankingUseCase.execute();
@@ -161,7 +188,8 @@ public class MovieController {
                     + " melhor e pior filme avaliado, e contagem por gênero."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Estatísticas retornadas com sucesso")
+            @ApiResponse(responseCode = "200",
+                    description = "Estatísticas retornadas com sucesso")
     })
     public ResponseEntity<MovieStatisticsResponse> statistics() {
         var stats = getMovieStatisticsUseCase.execute();

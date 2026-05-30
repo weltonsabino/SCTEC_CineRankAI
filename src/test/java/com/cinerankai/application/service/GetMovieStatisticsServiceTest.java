@@ -1,6 +1,7 @@
 package com.cinerankai.application.service;
 
 import com.cinerankai.application.port.out.FindAllMoviesPort;
+import com.cinerankai.domain.model.Genre;
 import com.cinerankai.domain.model.Movie;
 import com.cinerankai.domain.model.MovieStatistics;
 import org.junit.jupiter.api.DisplayName;
@@ -46,8 +47,10 @@ class GetMovieStatisticsServiceTest {
     @DisplayName("deve calcular média geral corretamente")
     void deveCalcularMediaGeralCorretamente() {
         // Arrange
-        Movie movieA = Movie.builder().id(1L).title("Filme A").genre("Drama").rating(8.0).build();
-        Movie movieB = Movie.builder().id(2L).title("Filme B").genre("Drama").rating(9.0).build();
+        Movie movieA = Movie.builder().id(1L).title("Filme A")
+                .genres(List.of(Genre.DRAMA)).rating(8.0).build();
+        Movie movieB = Movie.builder().id(2L).title("Filme B")
+                .genres(List.of(Genre.DRAMA)).rating(9.0).build();
         when(findAllMoviesPort.findAll()).thenReturn(List.of(movieA, movieB));
 
         // Act
@@ -61,9 +64,12 @@ class GetMovieStatisticsServiceTest {
     @DisplayName("deve arredondar média para 2 casas decimais")
     void deveArredondarMediaParaDuasCasasDecimais() {
         // Arrange
-        Movie movieA = Movie.builder().id(1L).title("Filme A").genre("Drama").rating(7.0).build();
-        Movie movieB = Movie.builder().id(2L).title("Filme B").genre("Drama").rating(8.0).build();
-        Movie movieC = Movie.builder().id(3L).title("Filme C").genre("Drama").rating(9.0).build();
+        Movie movieA = Movie.builder().id(1L).title("Filme A")
+                .genres(List.of(Genre.DRAMA)).rating(7.0).build();
+        Movie movieB = Movie.builder().id(2L).title("Filme B")
+                .genres(List.of(Genre.DRAMA)).rating(8.0).build();
+        Movie movieC = Movie.builder().id(3L).title("Filme C")
+                .genres(List.of(Genre.DRAMA)).rating(9.0).build();
         when(findAllMoviesPort.findAll()).thenReturn(List.of(movieA, movieB, movieC));
 
         // Act
@@ -77,9 +83,12 @@ class GetMovieStatisticsServiceTest {
     @DisplayName("deve identificar o melhor filme (maior nota)")
     void deveIdentificarMelhorFilme() {
         // Arrange
-        Movie movieA = Movie.builder().id(1L).title("Filme A").genre("Drama").rating(7.0).build();
-        Movie movieB = Movie.builder().id(2L).title("Filme B").genre("Ação").rating(9.5).build();
-        Movie movieC = Movie.builder().id(3L).title("Filme C").genre("Drama").rating(8.0).build();
+        Movie movieA = Movie.builder().id(1L).title("Filme A")
+                .genres(List.of(Genre.DRAMA)).rating(7.0).build();
+        Movie movieB = Movie.builder().id(2L).title("Filme B")
+                .genres(List.of(Genre.ACTION)).rating(9.5).build();
+        Movie movieC = Movie.builder().id(3L).title("Filme C")
+                .genres(List.of(Genre.DRAMA)).rating(8.0).build();
         when(findAllMoviesPort.findAll()).thenReturn(List.of(movieA, movieB, movieC));
 
         // Act
@@ -95,9 +104,12 @@ class GetMovieStatisticsServiceTest {
     @DisplayName("deve identificar o pior filme (menor nota)")
     void deveIdentificarPiorFilme() {
         // Arrange
-        Movie movieA = Movie.builder().id(1L).title("Filme A").genre("Drama").rating(7.0).build();
-        Movie movieB = Movie.builder().id(2L).title("Filme B").genre("Ação").rating(9.5).build();
-        Movie movieC = Movie.builder().id(3L).title("Filme C").genre("Drama").rating(8.0).build();
+        Movie movieA = Movie.builder().id(1L).title("Filme A")
+                .genres(List.of(Genre.DRAMA)).rating(7.0).build();
+        Movie movieB = Movie.builder().id(2L).title("Filme B")
+                .genres(List.of(Genre.ACTION)).rating(9.5).build();
+        Movie movieC = Movie.builder().id(3L).title("Filme C")
+                .genres(List.of(Genre.DRAMA)).rating(8.0).build();
         when(findAllMoviesPort.findAll()).thenReturn(List.of(movieA, movieB, movieC));
 
         // Act
@@ -113,8 +125,10 @@ class GetMovieStatisticsServiceTest {
     @DisplayName("deve usar ID menor como critério de desempate no melhor filme")
     void deveUsarIdMenorComoDesempateMelhorFilme() {
         // Arrange — mesma nota, IDs diferentes
-        Movie movieA = Movie.builder().id(3L).title("Filme A").genre("Drama").rating(9.5).build();
-        Movie movieB = Movie.builder().id(1L).title("Filme B").genre("Drama").rating(9.5).build();
+        Movie movieA = Movie.builder().id(3L).title("Filme A")
+                .genres(List.of(Genre.DRAMA)).rating(9.5).build();
+        Movie movieB = Movie.builder().id(1L).title("Filme B")
+                .genres(List.of(Genre.DRAMA)).rating(9.5).build();
         when(findAllMoviesPort.findAll()).thenReturn(List.of(movieA, movieB));
 
         // Act
@@ -128,8 +142,10 @@ class GetMovieStatisticsServiceTest {
     @DisplayName("deve usar ID menor como critério de desempate no pior filme")
     void deveUsarIdMenorComoDesempatePiorFilme() {
         // Arrange — mesma nota, IDs diferentes
-        Movie movieA = Movie.builder().id(3L).title("Filme A").genre("Drama").rating(5.0).build();
-        Movie movieB = Movie.builder().id(1L).title("Filme B").genre("Drama").rating(5.0).build();
+        Movie movieA = Movie.builder().id(3L).title("Filme A")
+                .genres(List.of(Genre.DRAMA)).rating(5.0).build();
+        Movie movieB = Movie.builder().id(1L).title("Filme B")
+                .genres(List.of(Genre.DRAMA)).rating(5.0).build();
         when(findAllMoviesPort.findAll()).thenReturn(List.of(movieA, movieB));
 
         // Act
@@ -143,25 +159,30 @@ class GetMovieStatisticsServiceTest {
     @DisplayName("deve calcular contagem de filmes por gênero")
     void deveCalcularContagemPorGenero() {
         // Arrange
-        Movie movieA = Movie.builder().id(1L).title("Filme A").genre("Drama").rating(8.0).build();
-        Movie movieB = Movie.builder().id(2L).title("Filme B").genre("Ação").rating(7.0).build();
-        Movie movieC = Movie.builder().id(3L).title("Filme C").genre("Drama").rating(9.0).build();
+        Movie movieA = Movie.builder().id(1L).title("Filme A")
+                .genres(List.of(Genre.DRAMA)).rating(8.0).build();
+        Movie movieB = Movie.builder().id(2L).title("Filme B")
+                .genres(List.of(Genre.ACTION)).rating(7.0).build();
+        Movie movieC = Movie.builder().id(3L).title("Filme C")
+                .genres(List.of(Genre.DRAMA)).rating(9.0).build();
         when(findAllMoviesPort.findAll()).thenReturn(List.of(movieA, movieB, movieC));
 
         // Act
         MovieStatistics result = getMovieStatisticsService.execute();
 
         // Assert
-        assertThat(result.getMoviesByGenre()).containsEntry("Drama", 2L);
-        assertThat(result.getMoviesByGenre()).containsEntry("Ação", 1L);
+        assertThat(result.getMoviesByGenre()).containsEntry("DRAMA", 2L);
+        assertThat(result.getMoviesByGenre()).containsEntry("ACTION", 1L);
     }
 
     @Test
     @DisplayName("deve retornar totalMovies correto")
     void deveRetornarTotalMoviesCorreto() {
         // Arrange
-        Movie movieA = Movie.builder().id(1L).title("Filme A").genre("Drama").rating(8.0).build();
-        Movie movieB = Movie.builder().id(2L).title("Filme B").genre("Ação").rating(7.0).build();
+        Movie movieA = Movie.builder().id(1L).title("Filme A")
+                .genres(List.of(Genre.DRAMA)).rating(8.0).build();
+        Movie movieB = Movie.builder().id(2L).title("Filme B")
+                .genres(List.of(Genre.ACTION)).rating(7.0).build();
         when(findAllMoviesPort.findAll()).thenReturn(List.of(movieA, movieB));
 
         // Act
@@ -175,7 +196,8 @@ class GetMovieStatisticsServiceTest {
     @DisplayName("deve retornar estatísticas corretas para único filme cadastrado")
     void deveRetornarEstatisticasParaUnicoFilme() {
         // Arrange
-        Movie movie = Movie.builder().id(1L).title("Único").genre("Drama").rating(8.5).build();
+        Movie movie = Movie.builder().id(1L).title("Único")
+                .genres(List.of(Genre.DRAMA)).rating(8.5).build();
         when(findAllMoviesPort.findAll()).thenReturn(List.of(movie));
 
         // Act
@@ -186,6 +208,6 @@ class GetMovieStatisticsServiceTest {
         assertThat(result.getAverageRating()).isEqualTo(8.5);
         assertThat(result.getBestMovie().getTitle()).isEqualTo("Único");
         assertThat(result.getWorstMovie().getTitle()).isEqualTo("Único");
-        assertThat(result.getMoviesByGenre()).containsEntry("Drama", 1L);
+        assertThat(result.getMoviesByGenre()).containsEntry("DRAMA", 1L);
     }
 }

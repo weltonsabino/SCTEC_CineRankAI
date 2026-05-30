@@ -89,7 +89,7 @@ A entidade `Movie` é o único agregado raiz do CineRank AI na versão atual. Re
 |----------|-----------|------------|-----------|
 | `id` | `Long` | `id` | Identificador único gerado automaticamente |
 | `title` | `String` | `title` | Título do filme — obrigatório, único por ano |
-| `genre` | `String` | `genre` | Gênero cinematográfico — obrigatório |
+| `genres` | `List<Genre>` | tabela `movie_genres` | Gêneros cinematográficos — enum, 1 a 5 por filme |
 | `director` | `String` | `director` | Nome do diretor — obrigatório |
 | `releaseYear` | `Integer` | `release_year` | Ano de lançamento — entre 1888 e o ano atual |
 | `rating` | `Double` | `rating` | Nota atribuída pelo usuário — entre 0.0 e 10.0 |
@@ -103,7 +103,7 @@ A entidade `Movie` é o único agregado raiz do CineRank AI na versão atual. Re
 
 **`title`** — Título do filme conforme cadastrado pelo usuário. Obrigatório, não pode ser nulo ou vazio. Combinado com `releaseYear`, forma a restrição de unicidade que previne duplicatas (RN07).
 
-**`genre`** — Gênero cinematográfico (ex: Ação, Drama, Comédia, Ficção Científica). Obrigatório. Utilizado nas estatísticas para contagem por gênero.
+**`genres`** — Lista de gêneros cinematográficos representados pelo enum `Genre` (ex: ACTION, DRAMA, COMEDY). Obrigatório — mínimo 1, máximo 5 gêneros por filme. Armazenados na tabela auxiliar `movie_genres` via `@ElementCollection` com `@Enumerated(EnumType.STRING)`. Duplicatas são removidas automaticamente. Gêneros inválidos são rejeitados com erro 400.
 
 **`director`** — Nome do diretor do filme. Obrigatório. Permite futuras consultas e agrupamentos por diretor.
 
@@ -127,7 +127,7 @@ A entidade `Movie` é o único agregado raiz do CineRank AI na versão atual. Re
 |-------|-------------|---------------|
 | `id` | Gerado automaticamente | Chave primária — não informado pelo usuário |
 | `title` | Sim | Identificação principal do filme (RN01) |
-| `genre` | Sim | Necessário para estatísticas por gênero (RN02) |
+| `genres` | Sim (mín. 1, máx. 5) | Necessário para estatísticas por gênero (RN02) |
 | `director` | Sim | Informação essencial do filme (RN03) |
 | `releaseYear` | Sim | Necessário para unicidade e validação temporal (RN04) |
 | `rating` | Sim | Razão de existência do sistema — sem nota não há ranking (RN05) |
@@ -140,7 +140,7 @@ A entidade `Movie` é o único agregado raiz do CineRank AI na versão atual. Re
 | Campo | Tipo SQL | Tamanho | Observação |
 |-------|----------|---------|------------|
 | `title` | `VARCHAR` | 255 | Padrão JPA; suficiente para títulos de filmes |
-| `genre` | `VARCHAR` | 100 | Gêneros são curtos e padronizados |
+| `genres` | `VARCHAR` (tabela `movie_genres`) | 50 | Enum name — ex: ACTION, DRAMA |
 | `director` | `VARCHAR` | 255 | Nomes de diretores podem ser longos |
 | `comment` | `VARCHAR` | 2000 | Comentários livres — limite generoso |
 | `rating` | `DOUBLE` | — | Precisão dupla para decimais como 7.5, 9.25 |
@@ -159,7 +159,7 @@ A restrição é aplicada em dois níveis:
 | Campo | Validação | Regra |
 |-------|-----------|-------|
 | `title` | `@NotBlank` | Não pode ser nulo, vazio ou apenas espaços |
-| `genre` | `@NotBlank` | Não pode ser nulo, vazio ou apenas espaços |
+| `genres` | `@NotEmpty`, `@Size(max=5)` | Mínimo 1, máximo 5 gêneros; valores do enum Genre |
 | `director` | `@NotBlank` | Não pode ser nulo, vazio ou apenas espaços |
 | `releaseYear` | `@NotNull`, `@Min(1888)`, `@Max(anoAtual)` | Inteiro entre 1888 e o ano corrente |
 | `rating` | `@NotNull`, `@DecimalMin("0.0")`, `@DecimalMax("10.0")` | Decimal entre 0.0 e 10.0 inclusive |
@@ -182,7 +182,6 @@ erDiagram
     MOVIES {
         BIGINT id PK "Chave primária auto-incrementada"
         VARCHAR title "Título do filme (NOT NULL)"
-        VARCHAR genre "Gênero cinematográfico (NOT NULL)"
         VARCHAR director "Nome do diretor (NOT NULL)"
         INTEGER release_year "Ano de lançamento (NOT NULL)"
         DOUBLE rating "Nota 0.0 a 10.0 (NOT NULL)"
@@ -190,9 +189,16 @@ erDiagram
         TIMESTAMP created_at "Data de criação (NOT NULL)"
         TIMESTAMP updated_at "Data de atualização (NOT NULL)"
     }
+
+    MOVIE_GENRES {
+        BIGINT movie_id FK "FK para movies.id"
+        VARCHAR genres "Nome do enum Genre (NOT NULL)"
+    }
+
+    MOVIES ||--o{ MOVIE_GENRES : "possui"
 ```
 
-> **Nota sobre o diagrama:** Na versão atual do CineRank AI, o modelo de dados é composto por uma única tabela — `MOVIES`. Não há relacionamentos entre entidades nesta versão. As evoluções futuras (usuários, favoritos, reviews) introduzirão novas tabelas e relacionamentos, conforme descrito na seção [Possíveis Evoluções](#possíveis-evoluções).
+> **Nota sobre o diagrama:** O modelo de dados é composto por duas tabelas — `MOVIES` (agregado raiz) e `MOVIE_GENRES` (tabela auxiliar via `@ElementCollection`). A tabela `movie_genres` armazena os gêneros como `@Enumerated(EnumType.STRING)`, permitindo múltiplos gêneros por filme (1 a 5).
 
 ---
 
@@ -202,7 +208,6 @@ erDiagram
 |--------|----------|-------------|-----------|
 | `id` | `BIGINT` | Sim (auto) | Chave primária gerada automaticamente via `IDENTITY` |
 | `title` | `VARCHAR(255)` | Sim | Título do filme; parte da constraint de unicidade |
-| `genre` | `VARCHAR(100)` | Sim | Gênero cinematográfico; usado nas estatísticas |
 | `director` | `VARCHAR(255)` | Sim | Nome do diretor do filme |
 | `release_year` | `INTEGER` | Sim | Ano de lançamento; parte da constraint de unicidade |
 | `rating` | `DOUBLE` | Sim | Nota do usuário entre 0.0 e 10.0; base do ranking |
@@ -210,15 +215,23 @@ erDiagram
 | `created_at` | `TIMESTAMP` | Sim (auto) | Preenchido automaticamente na inserção |
 | `updated_at` | `TIMESTAMP` | Sim (auto) | Atualizado automaticamente em cada modificação |
 
+### Tabela movie_genres
+
+| Coluna | Tipo SQL | Obrigatório | Descrição |
+|--------|----------|-------------|-----------|
+| `movie_entity_id` | `BIGINT` | Sim | FK para `movies.id` — identifica o filme |
+| `genres` | `VARCHAR(50)` | Sim | Nome do enum Genre (ex: ACTION, DRAMA, SCI_FI) |
+
 ### Constraints
 
 | Tipo | Nome | Definição |
 |------|------|-----------|
 | Primary Key | `pk_movies_id` | `PRIMARY KEY (id)` |
 | Unique | `uq_movies_title_year` | `UNIQUE (title, release_year)` |
-| Not Null | — | `title`, `genre`, `director`, `release_year`, `rating`, `created_at`, `updated_at` |
+| Not Null | — | `title`, `director`, `release_year`, `rating`, `created_at`, `updated_at` |
 | Check | `chk_movies_rating` | `rating >= 0.0 AND rating <= 10.0` |
 | Check | `chk_movies_year` | `release_year >= 1888` |
+| Foreign Key | `fk_movie_genres_movie` | `movie_genres.movie_entity_id → movies.id` |
 
 ---
 

@@ -2,6 +2,7 @@ package com.cinerankai.application.service;
 
 import com.cinerankai.application.exception.MovieNotFoundException;
 import com.cinerankai.application.port.out.FindMovieByIdPort;
+import com.cinerankai.domain.model.Genre;
 import com.cinerankai.domain.model.Movie;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -10,6 +11,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -30,7 +32,8 @@ class GetMovieServiceTest {
     @DisplayName("deve retornar filme quando ID existe")
     void deveRetornarFilmeQuandoIdExiste() {
         // Arrange
-        Movie movie = Movie.builder().id(1L).title("Inception").genre("Ficção Científica")
+        Movie movie = Movie.builder().id(1L).title("Inception")
+                .genres(List.of(Genre.SCI_FI))
                 .director("Christopher Nolan").releaseYear(2010).rating(9.0).build();
         when(findMovieByIdPort.findById(1L)).thenReturn(Optional.of(movie));
 

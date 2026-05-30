@@ -6,11 +6,15 @@ import com.cinerankai.api.dto.response.GenreCountResponse;
 import com.cinerankai.api.dto.response.MovieRankingResponse;
 import com.cinerankai.api.dto.response.MovieResponse;
 import com.cinerankai.api.dto.response.MovieStatisticsResponse;
+import com.cinerankai.application.exception.InvalidGenreException;
+import com.cinerankai.domain.model.Genre;
 import com.cinerankai.domain.model.Movie;
 import com.cinerankai.domain.model.MovieStatistics;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -29,7 +33,7 @@ public class MovieMapper {
     public Movie toDomain(CreateMovieRequest request) {
         return Movie.builder()
                 .title(request.getTitle())
-                .genre(request.getGenre())
+                .genres(parseGenres(request.getGenres()))
                 .director(request.getDirector())
                 .releaseYear(request.getReleaseYear())
                 .rating(request.getRating())
@@ -46,7 +50,7 @@ public class MovieMapper {
     public Movie toDomain(UpdateMovieRequest request) {
         return Movie.builder()
                 .title(request.getTitle())
-                .genre(request.getGenre())
+                .genres(parseGenres(request.getGenres()))
                 .director(request.getDirector())
                 .releaseYear(request.getReleaseYear())
                 .rating(request.getRating())
@@ -64,7 +68,7 @@ public class MovieMapper {
         return MovieResponse.builder()
                 .id(movie.getId())
                 .title(movie.getTitle())
-                .genre(movie.getGenre())
+                .genres(toStringList(movie.getGenres()))
                 .director(movie.getDirector())
                 .releaseYear(movie.getReleaseYear())
                 .rating(movie.getRating())
@@ -86,7 +90,7 @@ public class MovieMapper {
                 .position(position)
                 .id(movie.getId())
                 .title(movie.getTitle())
-                .genre(movie.getGenre())
+                .genres(toStringList(movie.getGenres()))
                 .director(movie.getDirector())
                 .releaseYear(movie.getReleaseYear())
                 .rating(movie.getRating())
@@ -113,9 +117,39 @@ public class MovieMapper {
         return MovieStatisticsResponse.builder()
                 .totalMovies(stats.getTotalMovies())
                 .averageRating(stats.getAverageRating())
-                .bestMovie(stats.getBestMovie() != null ? toResponse(stats.getBestMovie()) : null)
-                .worstMovie(stats.getWorstMovie() != null ? toResponse(stats.getWorstMovie()) : null)
+                .bestMovie(stats.getBestMovie() != null
+                        ? toResponse(stats.getBestMovie()) : null)
+                .worstMovie(stats.getWorstMovie() != null
+                        ? toResponse(stats.getWorstMovie()) : null)
                 .moviesByGenre(genreList)
                 .build();
+    }
+
+    /**
+     * Converte lista de strings para lista de Genre enum, com validação e deduplicação.
+     */
+    private List<Genre> parseGenres(List<String> genreStrings) {
+        if (genreStrings == null || genreStrings.isEmpty()) {
+            return List.of();
+        }
+        LinkedHashSet<Genre> uniqueGenres = new LinkedHashSet<>();
+        for (String genreStr : genreStrings) {
+            try {
+                uniqueGenres.add(Genre.valueOf(genreStr.trim().toUpperCase()));
+            } catch (IllegalArgumentException ex) {
+                throw new InvalidGenreException(genreStr);
+            }
+        }
+        return new ArrayList<>(uniqueGenres);
+    }
+
+    /**
+     * Converte lista de Genre enum para lista de strings.
+     */
+    private List<String> toStringList(List<Genre> genres) {
+        if (genres == null) {
+            return List.of();
+        }
+        return genres.stream().map(Genre::name).toList();
     }
 }

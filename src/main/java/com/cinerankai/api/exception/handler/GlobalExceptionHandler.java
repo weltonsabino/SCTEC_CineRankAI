@@ -2,6 +2,7 @@ package com.cinerankai.api.exception.handler;
 
 import com.cinerankai.api.dto.response.ErrorResponse;
 import com.cinerankai.application.exception.DuplicateMovieException;
+import com.cinerankai.application.exception.InvalidGenreException;
 import com.cinerankai.application.exception.MovieNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
@@ -37,6 +38,15 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleDuplicateMovieException(
             DuplicateMovieException ex, HttpServletRequest request) {
         return buildResponse(HttpStatus.CONFLICT, ex.getMessage(), request.getRequestURI());
+    }
+
+    /**
+     * Trata gênero inválido → 400 Bad Request.
+     */
+    @ExceptionHandler(InvalidGenreException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidGenreException(
+            InvalidGenreException ex, HttpServletRequest request) {
+        return buildResponse(HttpStatus.BAD_REQUEST, ex.getMessage(), request.getRequestURI());
     }
 
     /**

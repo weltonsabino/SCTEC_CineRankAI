@@ -1,10 +1,17 @@
 package com.cinerankai.infrastructure.persistence.entity;
 
+import com.cinerankai.domain.model.Genre;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -16,6 +23,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Entidade JPA representando a tabela movies no banco de dados.
@@ -43,8 +51,11 @@ public class MovieEntity {
     @Column(nullable = false, length = 255)
     private String title;
 
-    @Column(nullable = false, length = 100)
-    private String genre;
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "movie_genres", joinColumns = @JoinColumn(name = "movie_id"))
+    @Column(name = "genre", nullable = false, length = 50)
+    @Enumerated(EnumType.STRING)
+    private List<Genre> genres;
 
     @Column(nullable = false, length = 255)
     private String director;

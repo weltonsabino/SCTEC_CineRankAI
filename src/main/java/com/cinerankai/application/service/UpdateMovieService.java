@@ -40,11 +40,12 @@ public class UpdateMovieService implements UpdateMovieUseCase {
         if (titleOrYearChanged
                 && existsMovieByTitleAndYearPort.existsByTitleAndYear(
                         updatedData.getTitle(), updatedData.getReleaseYear())) {
-            throw new DuplicateMovieException(updatedData.getTitle(), updatedData.getReleaseYear());
+            throw new DuplicateMovieException(
+                    updatedData.getTitle(), updatedData.getReleaseYear());
         }
 
         existing.setTitle(updatedData.getTitle());
-        existing.setGenre(updatedData.getGenre());
+        existing.setGenres(updatedData.getGenres());
         existing.setDirector(updatedData.getDirector());
         existing.setReleaseYear(updatedData.getReleaseYear());
         existing.setRating(updatedData.getRating());

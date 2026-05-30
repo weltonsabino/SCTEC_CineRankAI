@@ -7,6 +7,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * DTO de saída com os dados de um filme.
@@ -24,8 +25,8 @@ public class MovieResponse {
     @Schema(description = "Título do filme", example = "O Poderoso Chefão")
     private String title;
 
-    @Schema(description = "Gênero cinematográfico", example = "Drama")
-    private String genre;
+    @Schema(description = "Lista de gêneros do filme", example = "[\"ACTION\", \"THRILLER\"]")
+    private List<String> genres;
 
     @Schema(description = "Nome do diretor", example = "Francis Ford Coppola")
     private String director;
