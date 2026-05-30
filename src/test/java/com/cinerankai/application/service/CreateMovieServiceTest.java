@@ -3,6 +3,7 @@ package com.cinerankai.application.service;
 import com.cinerankai.application.exception.DuplicateMovieException;
 import com.cinerankai.application.port.out.ExistsMovieByTitleAndYearPort;
 import com.cinerankai.application.port.out.SaveMoviePort;
+import com.cinerankai.domain.model.Genre;
 import com.cinerankai.domain.model.Movie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -11,6 +12,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -38,7 +41,7 @@ class CreateMovieServiceTest {
     void setUp() {
         movie = Movie.builder()
                 .title("O Poderoso Chefão")
-                .genre("Drama")
+                .genres(List.of(Genre.DRAMA))
                 .director("Francis Ford Coppola")
                 .releaseYear(1972)
                 .rating(9.5)
@@ -51,11 +54,12 @@ class CreateMovieServiceTest {
     void deveCadastrarFilmeComSucesso() {
         // Arrange
         Movie saved = Movie.builder().id(1L).title(movie.getTitle())
-                .genre(movie.getGenre()).director(movie.getDirector())
+                .genres(movie.getGenres()).director(movie.getDirector())
                 .releaseYear(movie.getReleaseYear()).rating(movie.getRating())
                 .comment(movie.getComment()).build();
 
-        when(existsMovieByTitleAndYearPort.existsByTitleAndYear(movie.getTitle(), movie.getReleaseYear()))
+        when(existsMovieByTitleAndYearPort.existsByTitleAndYear(
+                movie.getTitle(), movie.getReleaseYear()))
                 .thenReturn(false);
         when(saveMoviePort.save(movie)).thenReturn(saved);
 
@@ -72,7 +76,8 @@ class CreateMovieServiceTest {
     @DisplayName("deve lançar DuplicateMovieException quando filme já existe")
     void deveLancarExcecaoQuandoFilmeDuplicado() {
         // Arrange
-        when(existsMovieByTitleAndYearPort.existsByTitleAndYear(movie.getTitle(), movie.getReleaseYear()))
+        when(existsMovieByTitleAndYearPort.existsByTitleAndYear(
+                movie.getTitle(), movie.getReleaseYear()))
                 .thenReturn(true);
 
         // Act & Assert

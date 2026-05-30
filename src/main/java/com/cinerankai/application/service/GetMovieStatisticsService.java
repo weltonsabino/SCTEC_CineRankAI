@@ -2,6 +2,7 @@ package com.cinerankai.application.service;
 
 import com.cinerankai.application.port.in.GetMovieStatisticsUseCase;
 import com.cinerankai.application.port.out.FindAllMoviesPort;
+import com.cinerankai.domain.model.Genre;
 import com.cinerankai.domain.model.Movie;
 import com.cinerankai.domain.model.MovieStatistics;
 import org.springframework.stereotype.Service;
@@ -36,12 +37,10 @@ public class GetMovieStatisticsService implements GetMovieStatisticsUseCase {
                 movies.stream().mapToDouble(Movie::getRating).average().orElse(0.0) * 100.0
         ) / 100.0;
 
-        // Para melhor filme: maior rating; em empate, menor ID (ID DESC no comparador → menor ID é "maior")
         Comparator<Movie> byRatingAscThenIdDesc = Comparator
                 .comparingDouble(Movie::getRating)
                 .thenComparing(Comparator.comparingLong(Movie::getId).reversed());
 
-        // Para pior filme: menor rating; em empate, menor ID (ID ASC no comparador → menor ID é "menor")
         Comparator<Movie> byRatingAscThenIdAsc = Comparator
                 .comparingDouble(Movie::getRating)
                 .thenComparingLong(Movie::getId);
@@ -54,7 +53,8 @@ public class GetMovieStatisticsService implements GetMovieStatisticsUseCase {
                 .orElse(null);
 
         Map<String, Long> byGenre = movies.stream()
-                .collect(Collectors.groupingBy(Movie::getGenre, Collectors.counting()));
+                .flatMap(movie -> movie.getGenres().stream())
+                .collect(Collectors.groupingBy(Genre::name, Collectors.counting()));
 
         return MovieStatistics.builder()
                 .totalMovies(movies.size())

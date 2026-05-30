@@ -5,7 +5,7 @@
 export interface Movie {
   id: number;
   title: string;
-  genre: string;
+  genres: string[];
   director: string;
   releaseYear: number;
   rating: number;
@@ -15,7 +15,7 @@ export interface Movie {
 
 export interface CreateMovieRequest {
   title: string;
-  genre: string;
+  genres: string[];
   director: string;
   releaseYear: number;
   rating: number;
@@ -28,7 +28,7 @@ export interface MovieRankingItem {
   position: number;
   id: number;
   title: string;
-  genre: string;
+  genres: string[];
   director: string;
   releaseYear: number;
   rating: number;
@@ -46,4 +46,9 @@ export interface MovieStatistics {
   bestMovie: Movie | null;
   worstMovie: Movie | null;
   moviesByGenre: GenreCount[];
+}
+
+export interface GenreOption {
+  value: string;
+  label: string;
 }

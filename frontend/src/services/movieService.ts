@@ -2,33 +2,44 @@ import api from './api';
 import type {
   Movie,
   CreateMovieRequest,
-  UpdateMovieRequest,
   MovieRankingItem,
   MovieStatistics,
+  GenreOption,
 } from '../types/movie';
 
 /**
- * Serviço de integração com os endpoints de filmes da API CineRank AI.
+ * Serviço de integração com a API de filmes do CineRank AI.
  */
 export const movieService = {
-  findAll: (): Promise<Movie[]> =>
-    api.get<Movie[]>('/movies').then((res) => res.data),
+  async findAll(): Promise<Movie[]> {
+    const response = await api.get<Movie[]>('/movies');
+    return response.data;
+  },
 
-  findById: (id: number): Promise<Movie> =>
-    api.get<Movie>(`/movies/${id}`).then((res) => res.data),
+  async create(data: CreateMovieRequest): Promise<Movie> {
+    const response = await api.post<Movie>('/movies', data);
+    return response.data;
+  },
 
-  create: (data: CreateMovieRequest): Promise<Movie> =>
-    api.post<Movie>('/movies', data).then((res) => res.data),
+  async remove(id: number): Promise<void> {
+    await api.delete(`/movies/${id}`);
+  },
 
-  update: (id: number, data: UpdateMovieRequest): Promise<Movie> =>
-    api.put<Movie>(`/movies/${id}`, data).then((res) => res.data),
+  async getRanking(): Promise<MovieRankingItem[]> {
+    const response = await api.get<MovieRankingItem[]>('/movies/ranking');
+    return response.data;
+  },
 
-  remove: (id: number): Promise<void> =>
-    api.delete(`/movies/${id}`).then(() => undefined),
+  async getStatistics(): Promise<MovieStatistics> {
+    const response = await api.get<MovieStatistics>('/movies/statistics');
+    return response.data;
+  },
+};
 
-  getRanking: (): Promise<MovieRankingItem[]> =>
-    api.get<MovieRankingItem[]>('/movies/ranking').then((res) => res.data),
-
-  getStatistics: (): Promise<MovieStatistics> =>
-    api.get<MovieStatistics>('/movies/statistics').then((res) => res.data),
+/**
+ * Busca a lista de gêneros disponíveis na API.
+ */
+export const getGenres = async (): Promise<GenreOption[]> => {
+  const response = await api.get<GenreOption[]>('/movies/genres');
+  return response.data;
 };

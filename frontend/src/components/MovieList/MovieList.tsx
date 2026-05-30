@@ -23,7 +23,7 @@ export default function MovieList({ movies, onDelete }: MovieListProps) {
           <div className={styles.info}>
             <h3 className={styles.title}>{movie.title}</h3>
             <div className={styles.meta}>
-              <span>{movie.genre}</span>
+              <span>{movie.genres.join(', ')}</span>
               <span>·</span>
               <span>{movie.director}</span>
               <span>·</span>

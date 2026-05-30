@@ -227,7 +227,7 @@ Usuário (frontend)
 | ID | Regra | Detalhe |
 |----|-------|---------|
 | RN01 | Título obrigatório | `title` não pode ser nulo ou vazio (`@NotBlank`) |
-| RN02 | Gênero obrigatório | `genre` não pode ser nulo ou vazio (`@NotBlank`) |
+| RN02 | Gênero obrigatório | `genres` deve conter ao menos 1 e no máximo 5 valores do enum `Genre` |
 | RN03 | Diretor obrigatório | `director` não pode ser nulo ou vazio (`@NotBlank`) |
 | RN04 | Ano válido | `releaseYear` deve ser inteiro entre 1888 e o ano atual (`@Min(1888)`, `@Max(anoAtual)`) |
 | RN05 | Nota entre 0 e 10 | `rating` deve ser decimal entre 0.0 e 10.0 inclusive (`@DecimalMin("0.0")`, `@DecimalMax("10.0")`) |

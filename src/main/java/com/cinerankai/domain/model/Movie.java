@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Modelo de domínio puro representando um filme avaliado.
@@ -21,7 +22,7 @@ public class Movie {
 
     private Long id;
     private String title;
-    private String genre;
+    private List<Genre> genres;
     private String director;
     private Integer releaseYear;
     private Double rating;

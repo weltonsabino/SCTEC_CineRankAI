@@ -21,7 +21,7 @@ export default function RankingList({ items }: RankingListProps) {
           <div className={styles.info}>
             <h3 className={styles.title}>{item.title}</h3>
             <div className={styles.meta}>
-              <span>{item.genre}</span>
+              <span>{item.genres.join(', ')}</span>
               <span>·</span>
               <span>{item.director}</span>
               <span>·</span>

@@ -4,6 +4,7 @@ import com.cinerankai.api.controller.MovieController;
 import com.cinerankai.api.dto.request.CreateMovieRequest;
 import com.cinerankai.api.mapper.MovieMapper;
 import com.cinerankai.application.exception.DuplicateMovieException;
+import com.cinerankai.application.exception.InvalidGenreException;
 import com.cinerankai.application.exception.MovieNotFoundException;
 import com.cinerankai.application.port.in.CreateMovieUseCase;
 import com.cinerankai.application.port.in.DeleteMovieUseCase;
@@ -88,7 +89,7 @@ class GlobalExceptionHandlerTest {
         String body = """
                 {
                   "title": "Matrix",
-                  "genre": "Ficção Científica",
+                  "genres": ["SCI_FI"],
                   "director": "Wachowski",
                   "releaseYear": 1999,
                   "rating": 9.0
@@ -111,7 +112,7 @@ class GlobalExceptionHandlerTest {
     void deveRetornar400QuandoValidacaoFalhar() throws Exception {
         String bodyInvalido = """
                 {
-                  "genre": "Drama",
+                  "genres": ["DRAMA"],
                   "director": "Diretor",
                   "releaseYear": 2000,
                   "rating": 8.0
@@ -181,6 +182,34 @@ class GlobalExceptionHandlerTest {
                 .andExpect(jsonPath("$.error").value("Bad Request"))
                 .andExpect(jsonPath("$.message")
                         .value("Requisição inválida: corpo da requisição ausente ou malformado."))
+                .andExpect(jsonPath("$.path").value("/movies"))
+                .andExpect(jsonPath("$.timestamp").exists());
+    }
+
+    @Test
+    @DisplayName("deve retornar 400 com mensagem descritiva quando gênero inválido")
+    void deveRetornar400QuandoGeneroInvalido() throws Exception {
+        when(movieMapper.toDomain(any(CreateMovieRequest.class)))
+                .thenThrow(new InvalidGenreException("INVALIDO"));
+
+        String body = """
+                {
+                  "title": "Filme Teste",
+                  "genres": ["INVALIDO"],
+                  "director": "Diretor",
+                  "releaseYear": 2020,
+                  "rating": 7.0
+                }
+                """;
+
+        mockMvc.perform(post("/movies")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").value(
+                        org.hamcrest.Matchers.containsString("Gênero inválido: INVALIDO")))
                 .andExpect(jsonPath("$.path").value("/movies"))
                 .andExpect(jsonPath("$.timestamp").exists());
     }
