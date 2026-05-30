@@ -3,9 +3,9 @@
 Sistema de avaliação e ranking de filmes desenvolvido com Java 21 e Spring Boot no backend e React + TypeScript no frontend, utilizando Inteligência Artificial como apoio em todas as etapas do ciclo de desenvolvimento de software.
 
 [![Java](https://img.shields.io/badge/Java-21-orange)](https://www.oracle.com/java/)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-brightgreen)](https://spring.io/projects/spring-boot)
-[![React](https://img.shields.io/badge/React-18.x-61DAFB)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)](https://www.typescriptlang.org/)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.5-brightgreen)](https://spring.io/projects/spring-boot)
+[![React](https://img.shields.io/badge/React-18.3-61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue)](https://www.typescriptlang.org/)
 [![Maven](https://img.shields.io/badge/Maven-3.9+-blue)](https://maven.apache.org/)
 
 > 🔗 **Repositório:** [github.com/IA-para-DEVs-SCTEC-T2/projeto-avaliativo-m12-ai-CineRankAI](https://github.com/IA-para-DEVs-SCTEC-T2/projeto-avaliativo-m12-ai-CineRankAI)
@@ -15,73 +15,104 @@ Sistema de avaliação e ranking de filmes desenvolvido com Java 21 e Spring Boo
 
 ## 📚 Sobre o Projeto
 
-O **CineRank AI** é uma aplicação fullstack composta por uma API REST (backend) e uma interface web (frontend) que permite aos usuários cadastrar filmes assistidos, atribuir notas, registrar comentários e visualizar rankings e estatísticas gerados automaticamente.
+### Problema Resolvido
+
+Usuários que assistem filmes em múltiplas plataformas de streaming não possuem uma forma centralizada e simples para registrar avaliações pessoais, organizar seu acervo e consultar quais filmes mais gostaram. Ferramentas existentes são genéricas, voltadas para avaliações públicas ou exigem cadastro em plataformas externas.
+
+### Solução
+
+O **CineRank AI** é uma aplicação fullstack composta por uma API REST (backend) e uma interface web (frontend) que permite aos usuários cadastrar filmes assistidos, atribuir notas (0 a 10), registrar comentários e visualizar rankings e estatísticas gerados automaticamente.
 
 A aplicação gera automaticamente:
-- ranking dos filmes mais bem avaliados;
+- ranking dos filmes mais bem avaliados (ordenado por nota decrescente);
 - média geral das avaliações;
-- estatísticas por gênero;
+- estatísticas por gênero (contagem individual via flatMap);
 - destaque dos melhores e piores filmes avaliados.
 
-O principal objetivo do projeto é demonstrar o uso estruturado de Inteligência Artificial no desenvolvimento de software, incluindo:
-- planejamento arquitetural;
-- geração e refinamento de código;
-- refatoração;
-- testes automatizados;
-- documentação técnica;
-- pipeline CI/CD;
-- análise crítica de respostas geradas por IA.
+O principal objetivo do projeto é demonstrar o uso estruturado de Inteligência Artificial no desenvolvimento de software, incluindo planejamento, geração de código, refatoração, testes, documentação, CI/CD e análise crítica de respostas geradas por IA.
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+## 🤖 Ferramentas de IA Utilizadas
 
-### Backend
-- Java 21
-- Spring Boot 3.x
-- Spring Web
-- Spring Validation
-- Spring Data JPA
-- Hibernate
-- H2 Database (desenvolvimento e testes)
+| Ferramenta | Tipo | Uso no Projeto |
+|---|---|---|
+| **Kiro** (IDE com IA integrada — Claude) | IDE + Agente de código | Geração de código, refatoração, testes, documentação, CI/CD, steering files, hooks e specs |
 
-### Frontend
-- React 18.x
-- TypeScript 5.x
-- Vite
-- Axios
-- CSS Modules
+### Etapas com Uso de IA
 
-### Documentação
-- Swagger / OpenAPI
-- Springdoc OpenAPI
-
-### Testes
-- JUnit 5
-- Mockito
-- MockMvc
-
-### DevOps
-- Maven
-- GitHub Actions
-
----
-
-## 🧠 Uso de Inteligência Artificial
-
-A IA é utilizada nas seguintes etapas do projeto:
-
-| Etapa | Uso da IA |
+| Etapa | Como a IA foi utilizada |
 |---|---|
-| Planejamento | Definição da arquitetura, requisitos e organização do projeto |
-| Desenvolvimento | Geração de código backend e frontend |
-| Refatoração | Aplicação de Clean Code e SOLID |
-| Testes | Geração de testes automatizados |
-| Documentação | README, Swagger, steerings e documentação técnica |
-| CI/CD | Criação do pipeline GitHub Actions |
-| Revisão Crítica | Correção e refinamento de respostas inadequadas da IA |
+| Planejamento | Definição de requisitos, PRD, arquitetura (Clean + Hexagonal), organização de pacotes |
+| Geração de código | Controllers, services, use cases, DTOs, mappers, entidades, frontend completo |
+| Refatoração | Correção de Checkstyle, migração de gênero único para múltiplos gêneros com enum |
+| Testes | Geração de testes unitários (JUnit 5 + Mockito), controller (MockMvc) e frontend (Vitest) |
+| Documentação | README, Swagger annotations, steerings, PRD, diagramas, documentação de ciclos |
+| CI/CD | Pipeline GitHub Actions com jobs backend e frontend |
+| Revisão Crítica | Identificação de erros da IA (arquivo sobrescrito, checkstyle, testes falhando) e correção |
 
 Todos os prompts utilizados são rastreados em `docs/prompts/` com metadados de autoria, data e conteúdo integral.
+
+---
+
+## 🎯 Padrões de Prompting Aplicados
+
+O projeto documenta 3 ciclos completos de engenharia de prompts aplicados à feature de múltiplos gêneros por filme, demonstrando evolução mensurável:
+
+### Ciclo 01 — Zero-Shot Prompting
+
+Instrução simples e direta, sem exemplos ou critérios técnicos:
+
+```
+Preciso ajustar o cadastro de filmes.
+Hoje a aplicação permite informar apenas um gênero para cada filme, mas quero permitir mais de um gênero.
+Altere a aplicação para permitir cadastrar múltiplos gêneros em um filme.
+Atualize o que for necessário no backend e no frontend para isso funcionar.
+```
+
+**Resultado:** Solução funcional mas simplista — `List<String>` sem validação, input de texto com vírgula, sem padronização. Necessitou 3+ iterações de correção (checkstyle, testes falhando).
+
+### Ciclo 02 — Few-Shot Prompting
+
+Prompt estruturado com exemplos concretos, checklist técnico e critérios de aceite:
+
+```
+Exemplo esperado no backend:
+ANTES: {"genre": "ação"}
+DEPOIS: {"genres": ["ACTION","THRILLER"]}
+
+Checklist técnico obrigatório:
+- Criar enum Genre no domínio com lista fixa de gêneros
+- Implementar @ElementCollection
+- Adicionar validação: mínimo 1 gênero obrigatório
+- Gênero inválido deve retornar erro adequado
+- Refatorar frontend: substituir input texto, implementar multi-select
+[...]
+```
+
+**Resultado:** Solução profissional — Enum `Genre` com 27 valores, `InvalidGenreException`, componente `GenreSelect` com chips visuais, endpoint `GET /movies/genres`. Apenas 1 problema (arquivo sobrescrito).
+
+### Ciclo 03 — Refinamento Dirigido
+
+Prompt cirúrgico endereçando limitações específicas do ciclo anterior:
+
+- `@Size(max = 5)` para limitar gêneros por filme
+- Teste específico para `InvalidGenreException`
+- ARIA labels completos no componente `GenreSelect`
+- Ordenação alfabética dos gêneros (locale pt-BR)
+- Atualização de documentação global
+
+**Resultado:** Execução limpa em uma única passada, 0 problemas, 41 testes passando.
+
+### Evolução Mensurável
+
+| Métrica | Ciclo 01 | Ciclo 02 | Ciclo 03 |
+|---------|----------|----------|----------|
+| Iterações de correção | 3+ | 2 | 0 |
+| Problemas de build | 2 | 1 | 0 |
+| Qualidade da solução | Funcional | Profissional | Polida |
+
+> 📄 Documentação completa: [`docs/requisito3ciclos/`](docs/requisito3ciclos/)
 
 ---
 
@@ -94,32 +125,36 @@ api → application → domain
 infrastructure → application → domain
 ```
 
+Dependências sempre apontam para dentro (em direção ao domínio). O domínio não conhece frameworks, JPA ou HTTP.
+
 #### Estrutura de Pacotes (Backend)
 
 ```
 src/main/java/com/cinerankai/
 ├── api/
-│   ├── controller/
+│   ├── controller/          ← MovieController (REST endpoints)
 │   ├── dto/
-│   │   ├── request/
-│   │   └── response/
-│   ├── mapper/
-│   └── exception/handler/
+│   │   ├── request/         ← CreateMovieRequest, UpdateMovieRequest
+│   │   └── response/        ← MovieResponse, MovieRankingResponse, MovieStatisticsResponse,
+│   │                           GenreResponse, GenreCountResponse, ErrorResponse
+│   ├── mapper/              ← MovieMapper (DTO ↔ Domain)
+│   └── exception/handler/   ← GlobalExceptionHandler (@ControllerAdvice)
 ├── application/
-│   ├── usecase/
-│   ├── service/
-│   └── exception/
+│   ├── port/
+│   │   ├── in/              ← Use case interfaces (CreateMovieUseCase, etc.)
+│   │   └── out/             ← Port interfaces (SaveMoviePort, FindMovieByIdPort, etc.)
+│   ├── service/             ← Implementações dos use cases
+│   └── exception/           ← DuplicateMovieException, MovieNotFoundException, InvalidGenreException
 ├── domain/
-│   ├── model/
-│   ├── repository/
-│   └── validation/
+│   ├── model/               ← Movie, Genre (enum), MovieStatistics
+│   └── repository/          ← Interfaces de repositório
 └── infrastructure/
     ├── persistence/
-    │   ├── entity/
-    │   ├── repository/
-    │   └── mapper/
-    ├── configuration/
-    └── documentation/
+    │   ├── entity/          ← MovieEntity (JPA)
+    │   ├── repository/      ← MovieJpaRepository (Spring Data)
+    │   └── mapper/          ← MoviePersistenceMapper (Entity ↔ Domain)
+    ├── configuration/       ← CorsConfig, WebMvcConfigurer
+    └── documentation/       ← OpenApiConfig
 ```
 
 #### Estrutura de Pastas (Frontend)
@@ -128,19 +163,26 @@ src/main/java/com/cinerankai/
 frontend/
 ├── src/
 │   ├── components/
+│   │   ├── Alert/
+│   │   ├── GenreSelect/     ← Multi-select com chips e ARIA
+│   │   ├── LoadingSpinner/
 │   │   ├── MovieForm/
 │   │   ├── MovieList/
-│   │   ├── Ranking/
-│   │   └── Statistics/
+│   │   ├── Navbar/
+│   │   ├── RankingList/
+│   │   └── StatisticsPanel/
 │   ├── pages/
 │   │   ├── Home/
-│   │   ├── Movies/
+│   │   ├── Movies/          ← MoviesPage + MovieFormPage
 │   │   ├── Ranking/
 │   │   └── Statistics/
 │   ├── services/
-│   │   └── api.ts
+│   │   ├── api.ts           ← Instância Axios configurada
+│   │   └── movieService.ts  ← findAll, create, remove, getRanking, getStatistics, getGenres
+│   ├── test/
+│   │   └── components/      ← Alert.test, MovieList.test, RankingList.test
 │   ├── types/
-│   │   └── movie.ts
+│   │   └── movie.ts         ← Movie, CreateMovieRequest, MovieRankingItem, MovieStatistics, GenreOption
 │   ├── App.tsx
 │   └── main.tsx
 ├── .env
@@ -151,55 +193,229 @@ frontend/
 └── vite.config.ts
 ```
 
-### Estrutura Geral do Repositório
-
-```
-projeto-avaliativo-m12-ai-CineRankAI/
-├── src/                    ← Backend Java/Spring Boot
-├── frontend/               ← Frontend React/TypeScript
-├── docs/
-│   └── prompts/
-├── .github/
-│   └── workflows/
-├── .kiro/
-│   ├── hooks/
-│   ├── skills/
-│   └── steering/
-├── README.md
-└── pom.xml
-```
-
 ---
 
 ## 🚀 Funcionalidades
 
 ### API (Backend)
 
-| Funcionalidade | Método | Endpoint |
-|---|---|---|
-| Cadastrar filme | `POST` | `/movies` |
-| Listar filmes | `GET` | `/movies` |
-| Buscar filme por ID | `GET` | `/movies/{id}` |
-| Atualizar filme | `PUT` | `/movies/{id}` |
-| Remover filme | `DELETE` | `/movies/{id}` |
-| Ranking de filmes | `GET` | `/movies/ranking` |
-| Estatísticas | `GET` | `/movies/statistics` |
+| Funcionalidade | Método | Endpoint | Status |
+|---|---|---|---|
+| Cadastrar filme | `POST` | `/movies` | 201 / 400 / 409 |
+| Listar filmes | `GET` | `/movies` | 200 |
+| Buscar filme por ID | `GET` | `/movies/{id}` | 200 / 404 |
+| Atualizar filme | `PUT` | `/movies/{id}` | 200 / 400 / 404 / 409 |
+| Remover filme | `DELETE` | `/movies/{id}` | 204 / 404 |
+| Listar gêneros disponíveis | `GET` | `/movies/genres` | 200 |
+| Ranking de filmes | `GET` | `/movies/ranking` | 200 |
+| Estatísticas | `GET` | `/movies/statistics` | 200 |
 
 ### Interface Web (Frontend)
 
-| Tela / Seção | Descrição |
+| Tela | Rota | Descrição |
+|---|---|---|
+| Home | `/` | Resumo do CineRank AI e navegação principal |
+| Cadastrar Filme | `/movies/new` | Formulário com multi-select de gêneros (chips) |
+| Lista de Filmes | `/movies` | Todos os filmes cadastrados com opção de remover |
+| Ranking | `/ranking` | Filmes ordenados por nota decrescente com posição |
+| Estatísticas | `/statistics` | Média geral, quantidade por gênero, melhor e pior filme |
+
+---
+
+## 📡 Cenários de Uso com Exemplos de Entrada e Saída
+
+### Cadastrar um filme
+
+**Request:** `POST /movies`
+
+```json
+{
+  "title": "O Poderoso Chefão",
+  "genres": ["DRAMA", "CRIME"],
+  "director": "Francis Ford Coppola",
+  "releaseYear": 1972,
+  "rating": 9.5,
+  "comment": "Um clássico absoluto do cinema."
+}
+```
+
+**Response:** `201 Created`
+
+```json
+{
+  "id": 1,
+  "title": "O Poderoso Chefão",
+  "genres": ["DRAMA", "CRIME"],
+  "director": "Francis Ford Coppola",
+  "releaseYear": 1972,
+  "rating": 9.5,
+  "comment": "Um clássico absoluto do cinema.",
+  "createdAt": "2026-05-30T03:00:00",
+  "updatedAt": "2026-05-30T03:00:00"
+}
+```
+
+### Erro de validação
+
+**Request:** `POST /movies` (sem título)
+
+```json
+{
+  "genres": ["DRAMA"],
+  "director": "Diretor",
+  "releaseYear": 2000,
+  "rating": 8.0
+}
+```
+
+**Response:** `400 Bad Request`
+
+```json
+{
+  "timestamp": "2026-05-30T03:00:00",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "O título é obrigatório",
+  "path": "/movies"
+}
+```
+
+### Consultar ranking
+
+**Request:** `GET /movies/ranking`
+
+**Response:** `200 OK`
+
+```json
+[
+  {
+    "position": 1,
+    "id": 1,
+    "title": "O Poderoso Chefão",
+    "genres": ["DRAMA", "CRIME"],
+    "director": "Francis Ford Coppola",
+    "releaseYear": 1972,
+    "rating": 9.5,
+    "comment": "Um clássico absoluto do cinema."
+  },
+  {
+    "position": 2,
+    "id": 2,
+    "title": "Interestelar",
+    "genres": ["SCI_FI", "DRAMA"],
+    "director": "Christopher Nolan",
+    "releaseYear": 2014,
+    "rating": 9.0,
+    "comment": null
+  }
+]
+```
+
+### Consultar estatísticas
+
+**Request:** `GET /movies/statistics`
+
+**Response:** `200 OK`
+
+```json
+{
+  "totalMovies": 2,
+  "averageRating": 9.25,
+  "bestMovie": {
+    "id": 1,
+    "title": "O Poderoso Chefão",
+    "genres": ["DRAMA", "CRIME"],
+    "director": "Francis Ford Coppola",
+    "releaseYear": 1972,
+    "rating": 9.5,
+    "comment": "Um clássico absoluto do cinema.",
+    "createdAt": "2026-05-30T03:00:00",
+    "updatedAt": "2026-05-30T03:00:00"
+  },
+  "worstMovie": {
+    "id": 2,
+    "title": "Interestelar",
+    "genres": ["SCI_FI", "DRAMA"],
+    "director": "Christopher Nolan",
+    "releaseYear": 2014,
+    "rating": 9.0,
+    "comment": null,
+    "createdAt": "2026-05-30T03:00:00",
+    "updatedAt": "2026-05-30T03:00:00"
+  },
+  "moviesByGenre": [
+    { "genre": "DRAMA", "count": 2 },
+    { "genre": "CRIME", "count": 1 },
+    { "genre": "SCI_FI", "count": 1 }
+  ]
+}
+```
+
+### Listar gêneros disponíveis
+
+**Request:** `GET /movies/genres`
+
+**Response:** `200 OK`
+
+```json
+[
+  { "value": "ACTION", "label": "Ação" },
+  { "value": "ANIME", "label": "Anime" },
+  { "value": "ANIMATION", "label": "Animação" },
+  { "value": "DRAMA", "label": "Drama" },
+  { "value": "SCI_FI", "label": "Ficção Científica" }
+]
+```
+
+> Nota: A API retorna 27 gêneros disponíveis. Exemplo reduzido para brevidade.
+
+---
+
+## 🛠️ Tecnologias Utilizadas
+
+### Backend
+
+| Tecnologia | Versão | Finalidade |
+|---|---|---|
+| Java | 21 | Linguagem principal |
+| Spring Boot | 3.4.5 | Framework de aplicação |
+| Spring Web | — | Camada REST |
+| Spring Validation | — | Bean Validation (`@Valid`) |
+| Spring Data JPA | — | Abstração de persistência |
+| Hibernate | — | Provedor JPA |
+| H2 Database | — | Banco em memória (dev/testes) |
+| Lombok | — | Redução de boilerplate |
+| Springdoc OpenAPI | 2.8.8 | Swagger UI |
+| Checkstyle | 10.21.4 | Análise estática de estilo |
+
+### Frontend
+
+| Tecnologia | Versão | Finalidade |
+|---|---|---|
+| React | 18.3.1 | Biblioteca de componentes |
+| TypeScript | 5.6.3 | Tipagem estática |
+| Vite | 5.4.11 | Build tool e dev server |
+| Axios | 1.7.9 | Cliente HTTP |
+| React Router DOM | 6.28.0 | Roteamento SPA |
+| CSS Modules | — | Estilização com escopo local |
+| Vitest | 2.1.8 | Framework de testes |
+| Testing Library | 16.1.0 | Testes de componentes |
+| ESLint | 9.15.0 | Linting |
+
+### DevOps
+
+| Tecnologia | Finalidade |
 |---|---|
-| Home | Resumo do CineRank AI e navegação principal |
-| Cadastrar Filme | Formulário para registrar novo filme com nota e comentário |
-| Lista de Filmes | Exibição de todos os filmes cadastrados |
-| Ranking | Filmes ordenados por nota decrescente |
-| Estatísticas | Média geral, quantidade por gênero, melhor e pior filme |
+| Maven | Build e gerenciamento de dependências |
+| GitHub Actions | Pipeline CI/CD |
+| Checkstyle (Maven Plugin 3.6.0) | Lint no build |
 
 ---
 
 ## ▶️ Como Executar
 
 ### Pré-requisitos
+
 - Java 21
 - Maven 3.9+
 - Node.js 18+ e npm
@@ -208,20 +424,21 @@ projeto-avaliativo-m12-ai-CineRankAI/
 
 ```bash
 # Na raiz do projeto
-mvn clean compile       # Compilar
-mvn test                # Executar testes
-mvn spring-boot:run     # Iniciar a aplicação
+mvn clean compile       # Compilar (inclui Checkstyle)
+mvn test                # Executar testes (41 testes)
+mvn spring-boot:run     # Iniciar a aplicação na porta 8080
 mvn clean package       # Gerar JAR
 ```
 
 ### Frontend
 
 ```bash
-# Na pasta frontend/
 cd frontend
 npm install             # Instalar dependências
-npm run dev             # Iniciar em modo desenvolvimento
+npm run dev             # Iniciar dev server (http://localhost:5173)
 npm run build           # Gerar build de produção
+npm run test            # Executar testes (Vitest)
+npm run lint            # Executar ESLint
 ```
 
 ### Configuração do Frontend
@@ -246,37 +463,136 @@ VITE_API_BASE_URL=http://localhost:8080
 
 ---
 
-## 🖥️ Cenários de Uso via Interface
-
-1. **Cadastrar um filme** — acessar a tela de cadastro, preencher título, gênero, diretor, ano, nota e comentário, e submeter o formulário
-2. **Visualizar lista de filmes** — navegar para a lista e ver todos os filmes cadastrados com suas notas
-3. **Consultar ranking** — acessar a tela de ranking e ver os filmes ordenados da maior para a menor nota
-4. **Ver estatísticas** — acessar o painel de estatísticas para visualizar média geral, contagem por gênero, melhor e pior filme
-5. **Remover um filme** — na lista de filmes, remover um registro e verificar que o ranking e as estatísticas são atualizados
-
----
-
 ## 📌 Regras de Negócio
 
-- Título, gênero e diretor são obrigatórios
-- Ano de lançamento deve ser válido
-- Nota deve estar entre 0 e 10
-- Comentário é opcional
-- Não pode existir filme duplicado com mesmo título e ano
-- Ranking ordenado por nota decrescente
-- Remoção de filme impacta ranking e estatísticas imediatamente
+| # | Regra |
+|---|---|
+| RN01 | Título obrigatório (`@NotBlank`, máx. 255 caracteres) |
+| RN02 | Gêneros obrigatórios — mínimo 1, máximo 5 valores do enum `Genre` (27 opções) |
+| RN03 | Diretor obrigatório (`@NotBlank`, máx. 255 caracteres) |
+| RN04 | Ano de lançamento entre 1888 e 2100 |
+| RN05 | Nota decimal entre 0.0 e 10.0 |
+| RN06 | Comentário opcional (máx. 2000 caracteres) |
+| RN07 | Não pode existir filme duplicado com mesmo título e ano → `409 Conflict` |
+| RN08 | Ranking ordenado por nota decrescente; empate desfeito por ID crescente |
+| RN09 | Estatísticas consideram apenas filmes efetivamente cadastrados |
+| RN10 | Busca/atualização/remoção de ID inexistente → `404 Not Found` |
+| RN11 | Remoção impacta ranking e estatísticas imediatamente |
+| RN12 | Gêneros inválidos retornam `400 Bad Request` com mensagem descritiva |
+| RN13 | Gêneros duplicados são removidos automaticamente (deduplicação) |
 
 ---
 
 ## 🧪 Estratégia de Testes
 
+### Backend — 41 testes
+
 | Tipo | Ferramenta | Escopo |
 |---|---|---|
-| Unitário | JUnit 5 + Mockito | Use cases, services, domain |
-| Controller | MockMvc + `@WebMvcTest` | Controllers REST |
-| Integração | Spring Boot Test + H2 | Fluxo completo |
+| Unitário | JUnit 5 + Mockito | CreateMovieService, DeleteMovieService, GetMovieService, GetMovieRankingService, GetMovieStatisticsService |
+| Controller | MockMvc + `@WebMvcTest` | MovieController (12 testes), GlobalExceptionHandler |
+| Integração | `@SpringBootTest` + H2 | CineRankAiApplicationTests |
 
-Todos os testes são gerados e refinados com apoio de IA.
+### Frontend — 3 arquivos de teste
+
+| Arquivo | Ferramenta | Escopo |
+|---|---|---|
+| `Alert.test.tsx` | Vitest + Testing Library | Componente de alerta |
+| `MovieList.test.tsx` | Vitest + Testing Library | Lista de filmes (empty state, render, delete) |
+| `RankingList.test.tsx` | Vitest + Testing Library | Lista de ranking |
+
+Padrão: **Arrange → Act → Assert** em todos os testes.
+
+---
+
+## ⚙️ Pipeline CI/CD
+
+O projeto utiliza **GitHub Actions** para validação automática.
+
+| Gatilho | Branches |
+|---|---|
+| `pull_request` | `main`, `develop` |
+
+### Jobs
+
+| Job | Steps |
+|---|---|
+| **Backend** | Checkout → Java 21 → Cache Maven → `mvn clean compile` → `mvn checkstyle:check` → `mvn test` → `mvn clean package -DskipTests` → Upload Surefire |
+| **Frontend** | Checkout → Verifica `frontend/package.json` → Node.js 20 → `npm ci` → `npm run lint` → `npm run test` → `npm run build` |
+
+> 📄 Documentação completa: [`docs/pipeline-ci-cd.md`](docs/pipeline-ci-cd.md)
+
+---
+
+## 🔮 Melhorias Futuras
+
+| # | Melhoria | Justificativa |
+|---|----------|---------------|
+| 1 | Migração para PostgreSQL | Persistência real entre reinicializações |
+| 2 | Autenticação JWT | Suporte a múltiplos usuários com perfis individuais |
+| 3 | Containerização com Docker | Facilitar deploy e reprodutibilidade |
+| 4 | Deploy em cloud (Railway/Render) | Disponibilizar a aplicação publicamente |
+| 5 | Filtros e busca por gênero | `GET /movies?genre=ACTION` |
+| 6 | Paginação | Suporte a grandes volumes de filmes |
+| 7 | Migrar enum Genre para entidade | Flexibilidade para adicionar gêneros sem redeploy |
+| 8 | Integração com TMDB | Buscar dados de filmes automaticamente |
+| 9 | Testes de integração end-to-end | `@SpringBootTest` com fluxo completo |
+| 10 | Modo escuro no frontend | Suporte a tema escuro |
+
+---
+
+## ⚠️ Caso Documentado de Saída Incorreta da IA
+
+### Caso: Arquivo `movieService.ts` sobrescrito pela IA (Ciclo 02 — Few-Shot)
+
+**Contexto:** Durante o Ciclo 02 de refatoração de gêneros, a IA foi solicitada a adicionar a função `getGenres()` ao arquivo `frontend/src/services/movieService.ts`.
+
+**O que a IA fez de errado:** Em vez de adicionar a nova função ao arquivo existente, a IA **sobrescreveu o arquivo inteiro**, mantendo apenas a função `getGenres()` e apagando todo o objeto `movieService` que continha os métodos `findAll`, `create`, `remove`, `getRanking` e `getStatistics`.
+
+**Código gerado (incorreto):**
+
+```typescript
+// A IA gerou APENAS isso, apagando todo o resto:
+import api from './api';
+import type { GenreOption } from '../types/movie';
+
+export const getGenres = async (): Promise<GenreOption[]> => {
+  const response = await api.get<GenreOption[]>('/movies/genres');
+  return response.data;
+};
+```
+
+**Erro no navegador:**
+
+```
+Uncaught SyntaxError: The requested module '/src/services/movieService.ts'
+does not provide an export named 'movieService' (at MoviesPage.tsx:4:10)
+```
+
+**Impacto:** Frontend completamente quebrado — todas as páginas (Movies, Ranking, Statistics, MovieForm) dependiam do export `movieService`.
+
+**Causa raiz:** A IA não leu o conteúdo existente do arquivo antes de reescrevê-lo, focando apenas na nova funcionalidade solicitada.
+
+**Correção aplicada:** Reescrita manual restaurando o objeto `movieService` completo e adicionando `getGenres` como export adicional:
+
+```typescript
+export const movieService = {
+  async findAll(): Promise<Movie[]> { /* ... */ },
+  async create(data: CreateMovieRequest): Promise<Movie> { /* ... */ },
+  async remove(id: number): Promise<void> { /* ... */ },
+  async getRanking(): Promise<MovieRankingItem[]> { /* ... */ },
+  async getStatistics(): Promise<MovieStatistics> { /* ... */ },
+};
+
+export const getGenres = async (): Promise<GenreOption[]> => {
+  const response = await api.get<GenreOption[]>('/movies/genres');
+  return response.data;
+};
+```
+
+**Análise crítica:** Este caso demonstra que a IA pode sobrescrever código funcional ao focar exclusivamente na tarefa solicitada. A revisão humana é essencial para garantir que alterações não introduzam regressões. Prompts mais específicos (ex: "adicione ao arquivo existente sem alterar o código atual") podem mitigar esse comportamento.
+
+> 📄 Documentação completa: [`docs/requisito3ciclos/ciclo-02-few-shot-generos.md`](docs/requisito3ciclos/ciclo-02-few-shot-generos.md)
 
 ---
 
@@ -288,7 +604,21 @@ Os prompts utilizados durante o desenvolvimento são registrados automaticamente
 docs/prompts/<timestamp>_<usuario>.md
 ```
 
-Cada arquivo contém resumo, responsável, data/hora e conteúdo integral do prompt original.
+Cada arquivo contém resumo, responsável, data/hora e conteúdo integral do prompt original. O registro é feito via hook do Kiro (`log-prompts-to-file`) que intercepta cada prompt enviado ao agente.
+
+---
+
+## 📖 Documentação Técnica
+
+| Documento | Descrição |
+|---|---|
+| [`docs/prd.md`](docs/prd.md) | Product Requirements Document completo |
+| [`docs/c4-model.md`](docs/c4-model.md) | Diagrama C4 da arquitetura |
+| [`docs/database-diagram.md`](docs/database-diagram.md) | Diagrama de banco de dados |
+| [`docs/pipeline-ci-cd.md`](docs/pipeline-ci-cd.md) | Documentação do pipeline CI/CD |
+| [`docs/requisito3ciclos/`](docs/requisito3ciclos/) | 3 ciclos de engenharia de prompts + análise final |
+| [`docs/refatoracoes/`](docs/refatoracoes/) | Refatorações documentadas (Checkstyle, gêneros) |
+| [`docs/prompts/`](docs/prompts/) | Registro integral de todos os prompts utilizados |
 
 ---
 
@@ -299,12 +629,7 @@ Cada arquivo contém resumo, responsável, data/hora e conteúdo integral do pro
 | Nova funcionalidade | `feature/task<N>` | `feature/task42` |
 | Correção de bug | `bugfix/task<N>` | `bugfix/task15` |
 
-**Commits** seguem o padrão Conventional Commits:
-- `feat:` — nova funcionalidade
-- `fix:` — correção de bug
-- `refactor:` — refatoração
-- `docs:` — documentação
-- `test:` — testes
+**Commits** seguem Conventional Commits: `feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`
 
 > ⚠️ Nunca commitar diretamente na branch `main`.
 
@@ -318,57 +643,15 @@ Colunas: Backlog → A Fazer → Em Andamento → Bloqueado → Em Revisão → 
 
 ---
 
-## ⚙️ Pipeline CI/CD
-
-O projeto utiliza **GitHub Actions** para validação automática a cada push ou pull request.
-
-| Gatilho | Branches |
-|---|---|
-| `push` | `main`, `develop`, `feature/**`, `bugfix/**` |
-| `pull_request` | `main`, `develop` |
-
-### Jobs configurados
-
-| Job | Descrição |
-|---|---|
-| **Backend** | Compila, executa testes e gera JAR (Java 21 + Maven) |
-| **Frontend** | Lint, testes e build (Node.js + Vite) — ativado quando `frontend/package.json` existir |
-
-### Comandos executados no CI
-
-```bash
-# Backend
-mvn clean compile          # compilação
-mvn test                   # testes unitários e de controller
-mvn clean package -DskipTests  # geração do JAR
-```
-
-> 📄 Documentação completa do pipeline: [`docs/pipeline-ci-cd.md`](docs/pipeline-ci-cd.md)
-> 🤖 Pipeline criado com suporte de IA (Kiro) — prompts registrados em [`docs/prompts/`](docs/prompts/)
-
----
-
-## 📖 Documentação da API
-
-```
-http://localhost:8080/swagger-ui.html
-```
-
----
-
 ## 🎥 Vídeo de Demonstração
 
-O vídeo do projeto será disponibilizado futuramente no YouTube (não listado).
-
-```
-LINK_DO_VIDEO
-```
+> Link do vídeo será adicionado após gravação.
 
 ---
 
 ## 👨‍💻 Equipe
 
-Projeto desenvolvido para fins acadêmicos na disciplina **IA para Desenvolvedores**.
+Projeto desenvolvido para fins acadêmicos na disciplina **IA para Desenvolvedores** — SCTEC 2026.
 
 ---
 
