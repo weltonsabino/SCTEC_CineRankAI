@@ -8,7 +8,7 @@ const mockMovies: Movie[] = [
   {
     id: 1,
     title: 'Interestelar',
-    genre: 'Ficção Científica',
+    genres: ['SCI_FI'],
     director: 'Christopher Nolan',
     releaseYear: 2014,
     rating: 9.5,
