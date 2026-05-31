@@ -38,6 +38,7 @@ O principal objetivo do projeto é demonstrar o uso estruturado de Inteligência
 | Ferramenta | Tipo | Uso no Projeto |
 |---|---|---|
 | **Kiro** (IDE com IA integrada — Claude) | IDE + Agente de código | Geração de código, refatoração, testes, documentação, CI/CD, steering files, hooks e specs |
+| **ChatGPT** (OpenAI) | LLM conversacional | Estruturação e refinamento de prompts enviados ao Kiro, otimização de tokens |
 
 ### Etapas com Uso de IA
 
@@ -645,16 +646,14 @@ Colunas: Backlog → A Fazer → Em Andamento → Bloqueado → Em Revisão → 
 
 ## 🎥 Vídeo de Demonstração
 
-> Link do vídeo será adicionado após gravação.
+[![Vídeo de Demonstração](https://img.shields.io/badge/YouTube-Demonstração-red?logo=youtube)](https://youtu.be/qxjNCJ5HZAc)
+
+🔗 **Assistir:** [https://youtu.be/qxjNCJ5HZAc](https://youtu.be/qxjNCJ5HZAc)
 
 ---
 
-## 👨‍💻 Equipe
+## 👨‍💻 Autor
+
+**Welton Sabino**
 
 Projeto desenvolvido para fins acadêmicos na disciplina **IA para Desenvolvedores** — SCTEC 2026.
-
----
-
-## 📌 Status do Projeto
-
-🚧 Em desenvolvimento.
